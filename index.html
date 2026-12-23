@@ -1,0 +1,3999 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-rgb-mode="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moaaz // Hardware &amp; Software Workbench</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM, THEME TOKENS & OVERCLOCK MULTIPLIERS
+       ===================================================================== */
+    :root {
+      --bg-obsidian: #050507;
+      --bg-panel: #0a0b10;
+      --bg-panel-2: #0f1118;
+      --bg-glass: rgba(10, 11, 16, 0.8);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text-primary: #f2f5ff;
+      --text-secondary: #a4aec4;
+      --text-muted: #768099;
+
+      /* Live RGB Accents (default: Cyber Cyan) */
+      --accent: #00f0ff;
+      --accent-2: #ff007c;
+      --accent-3: #39ff14;
+      --accent-rgb: 0, 240, 255;
+      --accent-2-rgb: 255, 0, 124;
+      --accent-glow: rgba(0, 240, 255, 0.35);
+      --accent-glow-strong: rgba(0, 240, 255, 0.65);
+
+      /* Animation Speed & Glow Multipliers (Overclock Mode modifies these) */
+      --speed-mult: 1;
+      --glow-mult: 1;
+      --grid-opacity: 0.14;
+      --grid-speed: 18s;
+      --scanline-opacity: 0.08;
+
+      /* Typography */
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-hero: 'Syne', 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-arabic: 'Cairo', 'Space Grotesk', sans-serif;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --nav-height: 70px;
+    }
+
+    html[dir="rtl"] {
+      --font-display: var(--font-arabic);
+      --font-hero: var(--font-arabic);
+    }
+
+    html[data-rgb-mode="cyan"] {
+      --accent: #00f0ff;
+      --accent-2: #ff007c;
+      --accent-3: #39ff14;
+      --accent-rgb: 0, 240, 255;
+      --accent-2-rgb: 255, 0, 124;
+      --accent-glow: rgba(0, 240, 255, 0.35);
+      --accent-glow-strong: rgba(0, 240, 255, 0.72);
+    }
+
+    html[data-rgb-mode="wave"] {
+      --accent: #ff007c;
+      --accent-2: #00f0ff;
+      --accent-3: #39ff14;
+      --accent-rgb: 255, 0, 124;
+      --accent-2-rgb: 0, 240, 255;
+      --accent-glow: rgba(255, 0, 124, 0.38);
+      --accent-glow-strong: rgba(0, 240, 255, 0.7);
+    }
+
+    html[data-rgb-mode="mono"] {
+      --accent: #d8e2ff;
+      --accent-2: #7e8aa8;
+      --accent-3: #b0bad4;
+      --accent-rgb: 216, 226, 255;
+      --accent-2-rgb: 126, 138, 168;
+      --accent-glow: rgba(216, 226, 255, 0.22);
+      --accent-glow-strong: rgba(216, 226, 255, 0.45);
+    }
+
+    html[data-rgb-mode="red"] {
+      --accent: #ff2a3c;
+      --accent-2: #ff7b00;
+      --accent-3: #ffd000;
+      --accent-rgb: 255, 42, 60;
+      --accent-2-rgb: 255, 123, 0;
+      --accent-glow: rgba(255, 42, 60, 0.4);
+      --accent-glow-strong: rgba(255, 42, 60, 0.78);
+    }
+
+    html[data-overclock="true"] {
+      --speed-mult: 0.42;
+      --glow-mult: 1.85;
+      --grid-opacity: 0.28;
+      --grid-speed: 5.5s;
+      --scanline-opacity: 0.13;
+    }
+
+    @keyframes rgbHueCycle {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    html[data-rgb-mode="wave"] .rgb-wave-target {
+      animation: rgbHueCycle calc(7s * var(--speed-mult)) linear infinite;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ltr-keep {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      body.custom-cursor-active,
+      body.custom-cursor-active a,
+      body.custom-cursor-active button,
+      body.custom-cursor-active input,
+      body.custom-cursor-active textarea,
+      body.custom-cursor-active [data-cursor] {
+        cursor: none !important;
+      }
+    }
+
+    /* Focus-visible ring for keyboard accessibility */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       AMBIENT LAYERS: ISOMETRIC GRID, SCANLINES, HARDWARE TRACES & CANVAS
+       ===================================================================== */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--grid-opacity);
+      background-image:
+        linear-gradient(30deg, rgba(var(--accent-rgb), 0.25) 1px, transparent 1px),
+        linear-gradient(150deg, rgba(var(--accent-rgb), 0.18) 1px, transparent 1px);
+      background-size: 56px 96px;
+      animation: gridDrift var(--grid-speed) linear infinite;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 95%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 95%);
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes gridDrift {
+      0% { background-position: 0 0, 0 0; }
+      100% { background-position: 56px 96px, -56px 96px; }
+    }
+
+    .bg-ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(var(--accent-rgb), 0.14), transparent 42%),
+        radial-gradient(circle at 82% 72%, rgba(var(--accent-2-rgb), 0.1), transparent 44%);
+      transition: background 0.6s ease;
+    }
+
+    html[data-overclock="true"] .bg-ambient-glow {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(var(--accent-rgb), 0.24), transparent 45%),
+        radial-gradient(circle at 82% 72%, rgba(var(--accent-2-rgb), 0.2), transparent 45%);
+    }
+
+    .crt-scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 900;
+      opacity: var(--scanline-opacity);
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.35) 0px,
+        rgba(0, 0, 0, 0.35) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      transition: opacity 0.35s ease;
+    }
+
+    #cursor-trail-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 940;
+    }
+
+    /* Top scroll progress laser bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 550;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+      box-shadow: 0 0 10px var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    /* Hardware trace SVG connector */
+    .hw-trace {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      height: 54px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.72;
+    }
+    .hw-trace svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .hw-trace path {
+      fill: none;
+      stroke: rgba(var(--accent-rgb), 0.35);
+      stroke-width: 1.5;
+    }
+    .hw-trace .trace-pulse {
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-dasharray: 48 260;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px var(--accent));
+      animation: traceRun calc(4.2s * var(--speed-mult)) linear infinite;
+    }
+    @keyframes traceRun {
+      0% { stroke-dashoffset: 308; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    /* =====================================================================
+       CUSTOM MAGNETIC CURSOR
+       ===================================================================== */
+    .cursor-reticle {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      z-index: 950;
+      transform: translate(-50%, -50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.16s ease, height 0.16s ease;
+    }
+    body.custom-cursor-active .cursor-reticle {
+      display: flex;
+    }
+    .cursor-reticle::before,
+    .cursor-reticle::after {
+      content: '';
+      position: absolute;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      transition: all 0.16s ease;
+    }
+    .cursor-reticle::before {
+      width: 100%;
+      height: 1.5px;
+    }
+    .cursor-reticle::after {
+      width: 1.5px;
+      height: 100%;
+    }
+    .cursor-ring {
+      position: absolute;
+      inset: 3px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: all 0.18s ease;
+    }
+    .cursor-reticle.is-hovering {
+      width: 46px;
+      height: 46px;
+    }
+    .cursor-reticle.is-hovering .cursor-ring {
+      border-radius: 8px;
+      border-color: var(--accent-2);
+      transform: rotate(45deg);
+      box-shadow: 0 0 18px rgba(var(--accent-2-rgb), 0.7);
+    }
+    .cursor-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 951;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: rgba(5, 5, 7, 0.92);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+      opacity: 0;
+      transform: translate(18px, 18px);
+      transition: opacity 0.15s ease;
+      white-space: nowrap;
+    }
+    .cursor-tooltip.visible {
+      opacity: 1;
+    }
+
+    /* =====================================================================
+       BOOT SEQUENCE PRELOADER
+       ===================================================================== */
+    #boot-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #030305;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #boot-preloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .boot-box {
+      width: 100%;
+      max-width: 600px;
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      background: rgba(8, 10, 16, 0.95);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      box-shadow: 0 0 40px rgba(var(--accent-rgb), 0.18);
+      font-family: var(--font-mono);
+    }
+    html[dir="rtl"] .boot-box {
+      font-family: var(--font-arabic);
+    }
+    .boot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .boot-lines {
+      min-height: 150px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text-primary);
+    }
+    .boot-line {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .boot-line.shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .boot-ok {
+      color: var(--accent-3);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .boot-bar-wrap {
+      margin-top: 20px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .boot-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+      box-shadow: 0 0 12px var(--accent);
+      transition: width 0.25s ease;
+    }
+    .boot-footer {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      gap: 12px;
+    }
+    .btn-skip-boot {
+      background: transparent;
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-skip-boot:hover {
+      background: rgba(var(--accent-rgb), 0.16);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    /* =====================================================================
+       NAVIGATION HEADER
+       ===================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      z-index: 500;
+      background: rgba(5, 5, 7, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.22);
+      transition: border-color 0.3s ease;
+    }
+    .nav-inner {
+      max-width: 1260px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      direction: ltr;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      transform: rotate(45deg);
+      animation: dotPulse calc(2.2s * var(--speed-mult)) ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { transform: rotate(45deg) scale(1); opacity: 1; }
+      50% { transform: rotate(45deg) scale(1.25); opacity: 0.7; }
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+    html[dir="rtl"] .nav-links a {
+      font-family: var(--font-arabic);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .nav-links a:hover {
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 17, 24, 0.88);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    html[dir="rtl"] .hud-pill {
+      font-family: var(--font-arabic);
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+    .hud-pill:hover {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      color: var(--text-primary);
+    }
+    .hud-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.14);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .hud-pill.lang-pill {
+      border-color: rgba(var(--accent-rgb), 0.42);
+      color: var(--accent);
+      font-family: var(--font-arabic);
+      font-weight: 700;
+    }
+    .hud-pill.oc-active {
+      border-color: #ff2a3c;
+      color: #ff2a3c;
+      background: rgba(255, 42, 60, 0.16);
+      box-shadow: 0 0 18px rgba(255, 42, 60, 0.55);
+      animation: ocBlink 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes ocBlink {
+      from { box-shadow: 0 0 10px rgba(255, 42, 60, 0.45); }
+      to { box-shadow: 0 0 22px rgba(255, 42, 60, 0.85); }
+    }
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background: rgba(7, 8, 13, 0.98);
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.3);
+      padding: 20px 24px 28px;
+      z-index: 499;
+      transform: translateY(-120%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s ease, opacity 0.25s ease;
+    }
+    .mobile-drawer.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .mobile-drawer a {
+      display: block;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    html[dir="rtl"] .mobile-drawer a {
+      font-family: var(--font-arabic);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .mobile-drawer a:hover {
+      color: var(--accent);
+    }
+    .mobile-drawer-controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       FLOATING RGB SWITCHER & OVERCLOCK FPS HUD
+       ===================================================================== */
+    .floating-rgb-switcher {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 99px;
+      background: rgba(8, 10, 16, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(var(--accent-rgb), 0.5);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 18px var(--accent-glow);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    html[dir="rtl"] .floating-rgb-switcher {
+      right: auto;
+      left: 20px;
+      font-family: var(--font-arabic);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .floating-rgb-switcher:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 26px var(--accent-glow-strong);
+    }
+    .rgb-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
+    }
+    .rgb-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      direction: ltr;
+    }
+
+    /* Live Overclock FPS Monitor */
+    #fps-hud {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 600;
+      width: 196px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 7, 12, 0.94);
+      border: 1px solid rgba(255, 42, 60, 0.65);
+      box-shadow: 0 0 24px rgba(255, 42, 60, 0.35);
+      font-family: var(--font-mono);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      direction: ltr;
+    }
+    html[dir="rtl"] #fps-hud {
+      left: auto;
+      right: 20px;
+    }
+    #fps-hud.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .fps-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+    .fps-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #39ff14;
+      text-shadow: 0 0 10px rgba(57, 255, 20, 0.55);
+    }
+    .fps-label {
+      color: #ff2a3c;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+    #fps-graph {
+      width: 100%;
+      height: 38px;
+      display: block;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 4px;
+    }
+
+    /* =====================================================================
+       COMMON LAYOUT & REVEALS
+       ===================================================================== */
+    main {
+      position: relative;
+      z-index: 2;
+      padding-top: var(--nav-height);
+    }
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    section {
+      padding: 88px 0;
+      position: relative;
+    }
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    html[dir="rtl"] .section-eyebrow {
+      font-family: var(--font-arabic);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .section-eyebrow::before {
+      content: '';
+      width: 18px;
+      height: 1.5px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .section-title {
+      font-family: var(--font-hero);
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    html[dir="rtl"] .section-title {
+      letter-spacing: 0;
+    }
+    .section-sub {
+      color: var(--text-secondary);
+      max-width: 650px;
+      font-size: 15.5px;
+      margin-bottom: 36px;
+    }
+
+    /* Glitch Hover Effect */
+    .glitch-text {
+      position: relative;
+      display: inline-block;
+    }
+    .glitch-text:hover {
+      text-shadow:
+        2px 0 rgba(var(--accent-rgb), 0.9),
+        -2px 0 rgba(var(--accent-2-rgb), 0.9);
+      animation: glitchSkew calc(0.35s * var(--speed-mult)) linear 2;
+    }
+    @keyframes glitchSkew {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 1px) skewX(-2deg); }
+      40% { transform: translate(2px, -1px) skewX(2deg); }
+      60% { transform: translate(-1px, -1px); }
+      80% { transform: translate(1px, 1px); }
+      100% { transform: translate(0); }
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 13px 24px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    html[dir="rtl"] .btn {
+      font-family: var(--font-arabic);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #050507;
+      box-shadow: 0 0 22px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 34px var(--accent-glow-strong);
+      filter: brightness(1.08);
+    }
+    .btn-ghost {
+      background: rgba(15, 17, 24, 0.72);
+      color: var(--text-primary);
+      border-color: rgba(var(--accent-rgb), 0.45);
+    }
+    .btn-ghost:hover {
+      background: rgba(var(--accent-rgb), 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    /* =====================================================================
+       SECTION 1: HERO ("THE RIG")
+       ===================================================================== */
+    .hero {
+      min-height: calc(100vh - var(--nav-height));
+      display: flex;
+      align-items: center;
+      padding: 56px 0 72px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(var(--accent-rgb), 0.4);
+      background: rgba(var(--accent-rgb), 0.08);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 22px;
+    }
+    html[dir="rtl"] .hero-tag {
+      font-family: var(--font-arabic);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .hero-tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-3);
+      box-shadow: 0 0 8px var(--accent-3);
+      flex-shrink: 0;
+    }
+    .hero-headline {
+      font-family: var(--font-hero);
+      font-size: clamp(38px, 6.2vw, 72px);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      margin-bottom: 22px;
+      text-transform: uppercase;
+    }
+    html[dir="rtl"] .hero-headline {
+      line-height: 1.18;
+      letter-spacing: 0;
+      font-size: clamp(36px, 5.6vw, 66px);
+    }
+    .hero-headline .accent-line {
+      color: var(--accent);
+      text-shadow: 0 0 28px var(--accent-glow);
+      display: inline-block;
+    }
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin-bottom: 32px;
+      line-height: 1.7;
+    }
+    .hero-subtitle strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .hero-platforms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    html[dir="rtl"] .hero-platforms {
+      font-family: var(--font-arabic);
+      font-size: 13px;
+      letter-spacing: 0;
+    }
+    .hero-platforms span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-platforms span::before {
+      content: '▸';
+      color: var(--accent);
+    }
+    html[dir="rtl"] .hero-platforms span::before {
+      content: '◂';
+    }
+
+    /* Interactive System Status HUD */
+    .rig-hud {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(var(--accent-rgb), 0.38);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(var(--accent-rgb), 0.1);
+    }
+    .rig-hud::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+      animation: scanBar calc(3.2s * var(--speed-mult)) linear infinite;
+    }
+    @keyframes scanBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .hud-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    html[dir="rtl"] .hud-head {
+      font-family: var(--font-arabic);
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+    .hud-head-title {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .hud-status {
+      color: var(--accent-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-status::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-3);
+      box-shadow: 0 0 8px var(--accent-3);
+    }
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .spec-item {
+      width: 100%;
+      text-align: start;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .spec-item:hover,
+    .spec-item.selected {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.1);
+      transform: translateX(4px);
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.18);
+    }
+    html[dir="rtl"] .spec-item:hover,
+    html[dir="rtl"] .spec-item.selected {
+      transform: translateX(-4px);
+    }
+    .spec-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: block;
+    }
+    html[dir="rtl"] .spec-k {
+      font-family: var(--font-arabic);
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+    .spec-v {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .spec-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: var(--accent);
+      border: 1px solid rgba(var(--accent-rgb), 0.4);
+      background: rgba(var(--accent-rgb), 0.08);
+      white-space: nowrap;
+      direction: ltr;
+    }
+    .spec-detail-popup {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 6, 10, 0.9);
+      border: 1px dashed rgba(var(--accent-rgb), 0.45);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      min-height: 68px;
+      transition: all 0.2s ease;
+    }
+    html[dir="rtl"] .spec-detail-popup {
+      font-family: var(--font-arabic);
+      font-size: 13.5px;
+    }
+    .spec-detail-popup strong {
+      color: var(--accent);
+    }
+    .hud-footer-row {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    html[dir="rtl"] .hud-footer-row {
+      font-family: var(--font-arabic);
+      font-size: 11px;
+    }
+    .err133-trigger {
+      background: rgba(255, 0, 124, 0.12);
+      border: 1px solid rgba(255, 0, 124, 0.5);
+      color: #ff4ca0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      animation: errGlitch 3.2s infinite;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    html[dir="rtl"] .err133-trigger {
+      font-family: var(--font-arabic);
+      font-size: 11px;
+    }
+    .err133-trigger:hover {
+      background: rgba(255, 0, 124, 0.25);
+      box-shadow: 0 0 14px rgba(255, 0, 124, 0.55);
+    }
+    .err133-trigger.restored {
+      border-color: var(--accent-3);
+      color: var(--accent-3);
+      background: rgba(57, 255, 20, 0.12);
+      animation: none;
+    }
+    @keyframes errGlitch {
+      0%, 92%, 100% { opacity: 1; transform: translate(0); }
+      94% { opacity: 0.85; transform: translate(-2px, 1px); }
+      96% { opacity: 1; transform: translate(2px, -1px); }
+      98% { opacity: 0.8; transform: translate(-1px, 0); }
+    }
+
+    /* =====================================================================
+       KINETIC MARQUEE TICKER
+       ===================================================================== */
+    .marquee-wrap {
+      width: 100%;
+      overflow: hidden;
+      border-top: 1px solid rgba(var(--accent-rgb), 0.2);
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.2);
+      background: rgba(10, 11, 16, 0.85);
+      padding: 14px 0;
+      position: relative;
+      z-index: 2;
+      direction: ltr;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 36px;
+      animation: marqueeScroll calc(26s * var(--speed-mult)) linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    html[dir="rtl"] .marquee-item {
+      font-family: var(--font-arabic);
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+    .marquee-sep {
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent);
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* =====================================================================
+       SECTION 2: INTERACTIVE TERMINAL / ABOUT ME SANDBOX
+       ===================================================================== */
+    .terminal-shell {
+      background: #07080d;
+      border: 1px solid rgba(var(--accent-rgb), 0.42);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 24px rgba(var(--accent-rgb), 0.08);
+    }
+    .terminal-bar {
+      background: #0e1018;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      direction: ltr;
+    }
+    .term-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .term-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .term-dot.r { background: #ff5f56; }
+    .term-dot.y { background: #ffbd2e; }
+    .term-dot.g { background: #27c93f; }
+    .term-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .term-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 18px;
+      background: rgba(15, 17, 24, 0.7);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .cmd-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 11px;
+      border-radius: 4px;
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      background: rgba(var(--accent-rgb), 0.08);
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .cmd-chip:hover {
+      background: var(--accent);
+      color: #050507;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .terminal-output {
+      padding: 20px 22px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.75;
+      min-height: 290px;
+      max-height: 420px;
+      overflow-y: auto;
+      color: var(--text-primary);
+    }
+    html[dir="rtl"] .terminal-output {
+      font-family: var(--font-arabic);
+      font-size: 14px;
+    }
+    .term-entry {
+      margin-bottom: 14px;
+    }
+    .term-prompt-line {
+      color: var(--accent);
+      direction: ltr;
+      text-align: start;
+    }
+    html[dir="rtl"] .term-prompt-line {
+      text-align: right;
+    }
+    .term-prompt-line span {
+      color: var(--text-primary);
+    }
+    .term-response {
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      padding-inline-start: 14px;
+      border-inline-start: 2px solid rgba(var(--accent-rgb), 0.35);
+      margin-top: 6px;
+    }
+    .term-response strong {
+      color: var(--text-primary);
+    }
+    .term-response .ok { color: var(--accent-3); }
+    .term-response .hi { color: var(--accent); }
+    .term-response .warn { color: #ff4ca0; }
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      background: #0a0c12;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      direction: ltr;
+    }
+    .terminal-input-row label {
+      color: var(--accent-3);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .terminal-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      caret-color: var(--accent);
+    }
+
+    /* =====================================================================
+       SECTION 3: LIVE GITHUB API & PROJECTS SHOWCASE
+       ===================================================================== */
+    .gh-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .gh-stat-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s ease;
+    }
+    .gh-stat-card:hover {
+      border-color: rgba(var(--accent-rgb), 0.5);
+    }
+    .gh-stat-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    html[dir="rtl"] .gh-stat-label {
+      font-family: var(--font-arabic);
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+    .gh-stat-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .gh-source-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 17, 24, 0.8);
+      margin-bottom: 22px;
+    }
+    html[dir="rtl"] .gh-source-banner {
+      font-family: var(--font-arabic);
+      font-size: 12.5px;
+    }
+    .gh-source-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-3);
+      box-shadow: 0 0 8px var(--accent-3);
+      flex-shrink: 0;
+    }
+    .gh-source-dot.fallback {
+      background: #ffbd2e;
+      box-shadow: 0 0 8px #ffbd2e;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .filter-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    html[dir="rtl"] .filter-btn {
+      font-family: var(--font-arabic);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .filter-btn:hover {
+      border-color: rgba(var(--accent-rgb), 0.5);
+      color: var(--text-primary);
+    }
+    .filter-btn.active {
+      background: rgba(var(--accent-rgb), 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+      perspective: 1200px;
+    }
+    .project-card {
+      position: relative;
+      background: var(--bg-panel);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 1px solid var(--border-subtle);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 235px;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.65), transparent 45%, rgba(var(--accent-2-rgb), 0.55));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .project-card:hover {
+      border-color: transparent;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 26px rgba(var(--accent-rgb), 0.16);
+    }
+    .project-card:hover::before {
+      opacity: 1;
+    }
+    .card-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.14), transparent 58%);
+    }
+    .project-card:hover .card-glare {
+      opacity: 1;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .card-cat {
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid rgba(var(--accent-rgb), 0.4);
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.08);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    html[dir="rtl"] .card-cat {
+      font-family: var(--font-arabic);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .card-stars {
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 18px;
+      flex: 1;
+    }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .card-lang {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      direction: ltr;
+    }
+    .lang-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .card-inspect {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    html[dir="rtl"] .card-inspect {
+      font-family: var(--font-arabic);
+      font-size: 12px;
+    }
+
+    /* =====================================================================
+       SLIDE-OVER PROJECT MODAL
+       ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      background: rgba(2, 3, 6, 0.78);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .slide-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 520px;
+      z-index: 810;
+      background: #090b12;
+      border-inline-start: 1px solid rgba(var(--accent-rgb), 0.45);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.75);
+      transform: translateX(102%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 28px;
+    }
+    html[dir="rtl"] .slide-drawer {
+      right: auto;
+      left: 0;
+      transform: translateX(-102%);
+      box-shadow: 20px 0 60px rgba(0, 0, 0, 0.75);
+    }
+    .slide-drawer.open {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 22px;
+    }
+    .drawer-close {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .drawer-close:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .ba-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 18px 0 24px;
+    }
+    .ba-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel-2);
+      border: 1px solid var(--border-subtle);
+    }
+    .ba-box.before { border-top: 2px solid #ff4ca0; }
+    .ba-box.after { border-top: 2px solid var(--accent-3); }
+    .ba-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    html[dir="rtl"] .ba-title {
+      font-family: var(--font-arabic);
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+    .ba-box.before .ba-title { color: #ff4ca0; }
+    .ba-box.after .ba-title { color: var(--accent-3); }
+    .ba-box p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .drawer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .meta-pill {
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       SECTION 4: ERROR CODE 133 MINI-GAME MODAL
+       ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 860;
+      background: rgba(2, 2, 5, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .err-modal {
+      width: 100%;
+      max-width: 560px;
+      background: #08090f;
+      border: 1px solid #ff007c;
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: 0 0 48px rgba(255, 0, 124, 0.3);
+      font-family: var(--font-mono);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    html[dir="rtl"] .err-modal {
+      font-family: var(--font-arabic);
+    }
+    .err-modal.solved {
+      border-color: var(--accent-3);
+      box-shadow: 0 0 48px rgba(57, 255, 20, 0.3);
+    }
+    .err-loop-bar {
+      height: 12px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 14px 0 8px;
+    }
+    .err-loop-fill {
+      height: 100%;
+      width: 12%;
+      background: #ff007c;
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+    .diag-switches {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .diag-btn {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #10121b;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      text-align: start;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .diag-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.12);
+    }
+    .diag-btn.done {
+      border-color: var(--accent-3);
+      color: var(--accent-3);
+      background: rgba(57, 255, 20, 0.1);
+    }
+    .diag-btn.wrong {
+      border-color: #ff2a3c;
+      animation: errShake 0.3s linear;
+    }
+    @keyframes errShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .err-log {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-height: 54px;
+    }
+
+    /* =====================================================================
+       SECTION 5: CONTACT TERMINAL
+       ===================================================================== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .contact-card {
+      background: var(--bg-glass);
+      border: 1px solid rgba(var(--accent-rgb), 0.3);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .email-copy-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #06070b;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin: 18px 0 22px;
+      flex-wrap: wrap;
+    }
+    .email-addr {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent);
+      word-break: break-all;
+      direction: ltr;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+    html[dir="rtl"] .form-group label {
+      font-family: var(--font-arabic);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .form-control {
+      width: 100%;
+      background: #06070b;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    html[dir="rtl"] .form-control {
+      font-family: var(--font-arabic);
+      font-size: 14px;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    textarea.form-control {
+      resize: vertical;
+      min-height: 110px;
+    }
+    .form-feedback {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-3);
+      min-height: 18px;
+      line-height: 1.6;
+    }
+    html[dir="rtl"] .form-feedback {
+      font-family: var(--font-arabic);
+      font-size: 13px;
+    }
+
+    /* =====================================================================
+       SECTION 6: INTERACTIVE AULA F75 KEYBOARD RGB STRIP & FOOTER
+       ===================================================================== */
+    .kb-footer {
+      border-top: 1px solid rgba(var(--accent-rgb), 0.25);
+      background: #06070b;
+      padding: 46px 0 96px;
+      position: relative;
+      z-index: 2;
+    }
+    .aula-strip {
+      background: #0d0f16;
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 30px;
+      box-shadow: inset 0 0 28px rgba(var(--accent-rgb), 0.08);
+    }
+    .aula-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+    html[dir="rtl"] .aula-meta {
+      font-family: var(--font-arabic);
+      font-size: 12.5px;
+    }
+    .aula-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      direction: ltr;
+    }
+    .keycap {
+      min-width: 52px;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #1a1d2a 0%, #10121b 100%);
+      border: 1px solid rgba(var(--accent-rgb), 0.32);
+      border-bottom: 3px solid rgba(var(--accent-rgb), 0.55);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .keycap:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .keycap:active,
+    .keycap.pressed {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+      background: rgba(var(--accent-rgb), 0.2);
+      box-shadow: 0 0 18px var(--accent-glow-strong);
+    }
+    .keycap.wide {
+      min-width: 88px;
+    }
+    .keycap.space {
+      min-width: 160px;
+    }
+    .keycap.mode-active {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    html[dir="rtl"] .footer-bottom {
+      font-family: var(--font-arabic);
+      font-size: 13px;
+    }
+    .footer-bottom a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .footer-bottom a:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      top: calc(var(--nav-height) + 18px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 990;
+      padding: 11px 22px;
+      border-radius: var(--radius-sm);
+      background: rgba(7, 9, 14, 0.96);
+      border: 1px solid var(--accent-3);
+      color: var(--accent-3);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      box-shadow: 0 0 24px rgba(57, 255, 20, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    html[dir="rtl"] #toast {
+      font-family: var(--font-arabic);
+      font-size: 13px;
+      letter-spacing: 0;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+      .gh-stats-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 860px) {
+      .nav-links,
+      .nav-controls .hud-pill:not(.lang-pill) {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      section {
+        padding: 64px 0;
+      }
+      .ba-grid,
+      .diag-switches {
+        grid-template-columns: 1fr;
+      }
+      .floating-rgb-switcher {
+        right: 14px;
+        bottom: 14px;
+        padding: 8px 12px;
+      }
+      html[dir="rtl"] .floating-rgb-switcher {
+        right: auto;
+        left: 14px;
+      }
+      #fps-hud {
+        left: 14px;
+        bottom: 62px;
+        width: 170px;
+      }
+      html[dir="rtl"] #fps-hud {
+        left: auto;
+        right: 14px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Scroll Progress Laser Bar -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Ambient Background Layers -->
+  <div class="bg-ambient-glow" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="crt-scanlines" aria-hidden="true"></div>
+  <canvas id="cursor-trail-canvas" aria-hidden="true"></canvas>
+
+  <!-- Custom Magnetic Cursor -->
+  <div class="cursor-reticle" id="cursor-reticle" aria-hidden="true">
+    <div class="cursor-ring"></div>
+  </div>
+  <div class="cursor-tooltip" id="cursor-tooltip" aria-hidden="true">[INSPECT]</div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite">EMAIL COPIED TO CLIPBOARD</div>
+
+  <!-- Boot Sequence Preloader -->
+  <div id="boot-preloader" role="dialog" aria-label="BIOS Boot Sequence">
+    <div class="boot-box">
+      <div class="boot-header">
+        <span class="ltr-keep">MOAAZ_BIOS v2.7 // WORKBENCH</span>
+        <span id="boot-clock">POST INIT</span>
+      </div>
+      <div class="boot-lines" id="boot-lines"></div>
+      <div class="boot-bar-wrap">
+        <div class="boot-bar-fill" id="boot-bar-fill"></div>
+      </div>
+      <div class="boot-footer">
+        <span id="boot-footer-text">AULA F75 DETECTED · WIRED USB</span>
+        <button type="button" class="btn-skip-boot" id="skip-boot-btn">SKIP BOOT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#rig" class="brand" data-cursor="[HOME]">
+        <span class="brand-dot"></span>
+        <span>moaazbassiet-lab</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#rig" data-i18n="nav_rig" data-cursor="[THE RIG]">The Rig</a></li>
+        <li><a href="#terminal" data-i18n="nav_terminal" data-cursor="[CONSOLE]">Terminal</a></li>
+        <li><a href="#projects" data-i18n="nav_projects" data-cursor="[REPOS]">Projects</a></li>
+        <li><a href="#contact" data-i18n="nav_contact" data-cursor="[PING]">Contact</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button type="button" class="hud-pill lang-pill" id="lang-toggle-btn" data-cursor="[LANG]" aria-label="Switch Language">
+          <span id="lang-btn-text">عربي</span>
+        </button>
+        <button type="button" class="hud-pill" id="audio-toggle-btn" data-cursor="[AUDIO]" aria-pressed="false" title="Toggle mechanical keyboard audio">
+          <span id="audio-icon">🔇</span>
+          <span id="audio-label">SFX: OFF</span>
+        </button>
+        <button type="button" class="hud-pill" id="oc-toggle-btn" data-cursor="[STRESS TEST]" aria-pressed="false" title="Toggle Overclock Mode">
+          <span>⚡</span>
+          <span id="oc-label">Overclock</span>
+        </button>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Navigation">
+    <a href="#rig" data-i18n="nav_rig">The Rig</a>
+    <a href="#terminal" data-i18n="nav_terminal_full">Terminal Sandbox</a>
+    <a href="#projects" data-i18n="nav_projects_full">GitHub &amp; Projects</a>
+    <a href="#contact" data-i18n="nav_contact_full">Contact Terminal</a>
+    <div class="mobile-drawer-controls">
+      <button type="button" class="hud-pill" id="mobile-audio-btn">🔇 SFX: OFF</button>
+      <button type="button" class="hud-pill" id="mobile-oc-btn">⚡ Overclock</button>
+      <button type="button" class="hud-pill" id="mobile-rgb-btn">🎨 Cycle RGB</button>
+    </div>
+  </nav>
+
+  <!-- Floating RGB Mode Switcher -->
+  <button type="button" class="floating-rgb-switcher" id="floating-rgb-btn" data-cursor="[CYCLE RGB]" title="Cycle RGB Mode (Shift+Tab)">
+    <span class="rgb-swatch"></span>
+    <span id="rgb-mode-name">Cyber Cyan</span>
+    <span class="rgb-kbd">Fn+Tab</span>
+  </button>
+
+  <!-- Overclock Live FPS & Frame-Time Monitor -->
+  <div id="fps-hud" aria-live="off">
+    <div class="fps-row">
+      <span class="fps-val" id="fps-number">60</span>
+      <span class="fps-label">OC FPS · <span id="ft-ms">16.6ms</span></span>
+    </div>
+    <canvas id="fps-graph" width="172" height="38"></canvas>
+  </div>
+
+  <!-- Main Content -->
+  <main>
+    <!-- =================================================================
+         1. HERO SECTION ("THE RIG")
+         ================================================================= -->
+    <section class="hero" id="rig">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <div class="hero-tag">
+            <span class="hero-tag-dot"></span>
+            <span class="scramble-label" id="hero-tag-text" data-text="STATUS: ONLINE // HARDWARE WORKBENCH">STATUS: ONLINE // HARDWARE WORKBENCH</span>
+          </div>
+          <h1 class="hero-headline rgb-wave-target">
+            <span class="glitch-text" id="hero-h1-1">Break.</span><br />
+            <span class="glitch-text accent-line" id="hero-h1-2">Fix. Optimize.</span><br />
+            <span class="glitch-text" id="hero-h1-3">Repeat.</span>
+          </h1>
+          <p class="hero-subtitle" id="hero-subtitle">
+            I'm <strong>Moaaz</strong> — a relentless PC tinkerer, gamer, and cross-platform problem solver who pushes hardware, game engines, custom launchers, and peripherals past stock limits through hands-on trial and error.
+          </p>
+          <div class="hero-ctas">
+            <a href="#projects" class="btn btn-primary" id="cta-projects" data-cursor="[CLICK TO LAUNCH]">Explore Projects ↗</a>
+            <a href="#contact" class="btn btn-ghost" id="cta-contact" data-cursor="[OPEN CHANNEL]">Contact Me</a>
+          </div>
+          <div class="hero-platforms">
+            <span data-i18n="plat_win">Windows Tweaks</span>
+            <span data-i18n="plat_mac">macOS Workarounds</span>
+            <span data-i18n="plat_and">Android Modding</span>
+          </div>
+        </div>
+
+        <aside class="rig-hud reveal" aria-label="Interactive System Status Widget">
+          <div class="hud-head">
+            <span class="hud-head-title scramble-label" id="hud-head-title" data-text="SYS_HUD // DAILY DRIVER">SYS_HUD // DAILY DRIVER</span>
+            <span class="hud-status" data-i18n="hud_nominal">Nominal</span>
+          </div>
+          <div class="spec-list">
+            <button type="button" class="spec-item selected" data-spec="gpu" data-cursor="[INSPECT]">
+              <div>
+                <span class="spec-k" data-i18n="spec_k_gpu">GPU</span>
+                <span class="spec-v ltr-keep">NVIDIA GTX 1650</span>
+              </div>
+              <span class="spec-badge">4GB GDDR6</span>
+            </button>
+            <button type="button" class="spec-item" data-spec="ram" data-cursor="[INSPECT]">
+              <div>
+                <span class="spec-k" data-i18n="spec_k_ram">RAM</span>
+                <span class="spec-v ltr-keep">16GB DDR4</span>
+              </div>
+              <span class="spec-badge">DUAL-CH</span>
+            </button>
+            <button type="button" class="spec-item" data-spec="kbd" data-cursor="[INSPECT]">
+              <div>
+                <span class="spec-k" data-i18n="spec_k_kbd">PERIPHERAL</span>
+                <span class="spec-v ltr-keep">AULA F75 Mechanical</span>
+              </div>
+              <span class="spec-badge">WIRED USB</span>
+            </button>
+          </div>
+          <div class="spec-detail-popup" id="spec-detail-popup"></div>
+          <div class="hud-footer-row">
+            <span data-i18n="hud_click_hint">CLICK ANY SPEC TO INSPECT</span>
+            <button type="button" class="err133-trigger" id="err133-btn" data-cursor="[DEBUG ME]">⚠ Error Code 133</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Kinetic Marquee Ticker -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track" id="marquee-track"></div>
+    </div>
+
+    <!-- Hardware Trace Connector -->
+    <div class="hw-trace" aria-hidden="true">
+      <svg viewBox="0 0 1000 54" preserveAspectRatio="none">
+        <path d="M 0 27 L 260 27 L 290 10 L 710 10 L 740 27 L 1000 27" />
+        <path class="trace-pulse" d="M 0 27 L 260 27 L 290 10 L 710 10 L 740 27 L 1000 27" />
+      </svg>
+    </div>
+
+    <!-- =================================================================
+         2. INTERACTIVE TERMINAL / "ABOUT ME" SANDBOX
+         ================================================================= -->
+    <section id="terminal">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-eyebrow scramble-label" id="eyebrow-term" data-text="MODULE 02 // INTERACTIVE SHELL">MODULE 02 // INTERACTIVE SHELL</div>
+          <h2 class="section-title glitch-text" data-i18n="term_title">Terminal &amp; About Me</h2>
+          <p class="section-sub" data-i18n="term_sub">Click a preset command or type your own below to inspect my rig philosophy, troubleshooting workflow, and tinkerer mindset. Use ↑/↓ for command history.</p>
+        </div>
+
+        <div class="terminal-shell reveal">
+          <div class="terminal-bar">
+            <div class="term-dots">
+              <span class="term-dot r"></span>
+              <span class="term-dot y"></span>
+              <span class="term-dot g"></span>
+            </div>
+            <div class="term-title">moaaz@workbench:~$ — bash (interactive sandbox)</div>
+            <button type="button" class="cmd-chip" id="term-clear-btn" data-cursor="[CLEAR]">clear</button>
+          </div>
+          <div class="term-chips">
+            <button type="button" class="cmd-chip" data-cmd="help" data-cursor="[RUN]">help</button>
+            <button type="button" class="cmd-chip" data-cmd="specs" data-cursor="[RUN]">specs</button>
+            <button type="button" class="cmd-chip" data-cmd="games" data-cursor="[RUN]">games</button>
+            <button type="button" class="cmd-chip" data-cmd="github" data-cursor="[RUN]">github</button>
+            <button type="button" class="cmd-chip" data-cmd="vibe" data-cursor="[RUN]">vibe</button>
+            <button type="button" class="cmd-chip" data-cmd="debug" data-cursor="[RUN]">debug</button>
+            <button type="button" class="cmd-chip" data-cmd="lang" data-cursor="[RUN]">lang</button>
+          </div>
+          <div class="terminal-output" id="terminal-output" aria-live="polite"></div>
+          <form class="terminal-input-row" id="terminal-form">
+            <label for="terminal-input">moaaz@rig:~$</label>
+            <input type="text" id="terminal-input" class="terminal-input" autocomplete="off" spellcheck="false" placeholder="Type help, specs, games, github, vibe, debug, lang..." data-cursor="[TYPE]" />
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <div class="hw-trace" aria-hidden="true">
+      <svg viewBox="0 0 1000 54" preserveAspectRatio="none">
+        <path d="M 0 18 L 210 18 L 245 40 L 755 40 L 790 18 L 1000 18" />
+        <path class="trace-pulse" d="M 0 18 L 210 18 L 245 40 L 755 40 L 790 18 L 1000 18" />
+      </svg>
+    </div>
+
+    <!-- =================================================================
+         3. LIVE GITHUB API FETCHER & PROJECTS SHOWCASE
+         ================================================================= -->
+    <section id="projects">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-eyebrow scramble-label" id="eyebrow-proj" data-text="MODULE 03 // LIVE REPOSITORIES">MODULE 03 // LIVE REPOSITORIES</div>
+          <h2 class="section-title glitch-text" data-i18n="proj_title">GitHub Labs &amp; Projects</h2>
+          <p class="section-sub" id="proj-sub">Auto-synced directly from <strong class="ltr-keep" style="color:var(--accent)">github.com/moaazbassiet-lab</strong>, paired with core PC modding and troubleshooting workbench entries. Click any card for a before/after breakdown.</p>
+        </div>
+
+        <div class="gh-source-banner reveal" id="gh-source-banner">
+          <span class="gh-source-dot" id="gh-source-dot"></span>
+          <span id="gh-source-text">Querying live GitHub API for moaazbassiet-lab...</span>
+        </div>
+
+        <div class="gh-stats-strip reveal">
+          <div class="gh-stat-card">
+            <span class="gh-stat-label" data-i18n="stat_repos">Public Repos</span>
+            <span class="gh-stat-val" id="gh-stat-repos">—</span>
+          </div>
+          <div class="gh-stat-card">
+            <span class="gh-stat-label" data-i18n="stat_stars">Total Stars</span>
+            <span class="gh-stat-val" id="gh-stat-stars">—</span>
+          </div>
+          <div class="gh-stat-card">
+            <span class="gh-stat-label" data-i18n="stat_followers">Followers</span>
+            <span class="gh-stat-val" id="gh-stat-followers">—</span>
+          </div>
+          <div class="gh-stat-card">
+            <span class="gh-stat-label" data-i18n="stat_stack">Primary Stack</span>
+            <span class="gh-stat-val ltr-keep" id="gh-stat-lang" style="font-size:17px;">Lua / JS / Sys</span>
+          </div>
+        </div>
+
+        <div class="filter-bar reveal">
+          <div class="filter-tabs" role="tablist" aria-label="Filter projects">
+            <button type="button" class="filter-btn active" data-filter="all" data-i18n="filter_all" data-cursor="[FILTER]">All</button>
+            <button type="button" class="filter-btn" data-filter="github" data-i18n="filter_github" data-cursor="[FILTER]">GitHub Labs</button>
+            <button type="button" class="filter-btn" data-filter="modding" data-i18n="filter_modding" data-cursor="[FILTER]">PC &amp; Modding</button>
+            <button type="button" class="filter-btn" data-filter="troubleshooting" data-i18n="filter_trouble" data-cursor="[FILTER]">Troubleshooting</button>
+          </div>
+          <button type="button" class="hud-pill" id="gh-refresh-btn" data-cursor="[SYNC]" data-i18n="btn_sync">↻ Sync GitHub</button>
+        </div>
+
+        <div class="projects-grid" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <div class="hw-trace" aria-hidden="true">
+      <svg viewBox="0 0 1000 54" preserveAspectRatio="none">
+        <path d="M 0 27 L 320 27 L 350 12 L 650 12 L 680 27 L 1000 27" />
+        <path class="trace-pulse" d="M 0 27 L 320 27 L 350 12 L 650 12 L 680 27 L 1000 27" />
+      </svg>
+    </div>
+
+    <!-- =================================================================
+         6. CONTACT TERMINAL
+         ================================================================= -->
+    <section id="contact">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-eyebrow scramble-label" id="eyebrow-contact" data-text="MODULE 04 // OPEN CHANNEL">MODULE 04 // OPEN CHANNEL</div>
+          <h2 class="section-title glitch-text" data-i18n="contact_title">Contact Terminal</h2>
+          <p class="section-sub" data-i18n="contact_sub">Got a stubborn error loop, a modding experiment, or a project worth pushing to the limit? Ping me directly.</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-card reveal">
+            <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-bottom:8px;letter-spacing:0.06em;" data-i18n="direct_email_tag">// DIRECT EMAIL</div>
+            <p style="font-size:14.5px;color:var(--text-secondary);" data-i18n="direct_email_desc">Zero fluff. Copy the address below or open your mail client directly.</p>
+            <div class="email-copy-box">
+              <span class="email-addr" id="email-text">moazbassieet539@gmail.com</span>
+              <button type="button" class="btn btn-primary" id="copy-email-btn" style="padding:9px 16px;font-size:11px;" data-i18n="btn_copy_email" data-cursor="[COPY]">Copy Email</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <a href="https://github.com/moaazbassiet-lab" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-i18n="btn_github_profile" data-cursor="[EXTERNAL]">GitHub Profile ↗</a>
+              <button type="button" class="err133-trigger" id="err133-footer-btn" style="padding:12px 16px;font-size:11px;" data-cursor="[EASTER EGG]">⚠ Fix Error 133</button>
+            </div>
+          </div>
+
+          <form class="contact-card reveal" id="contact-form">
+            <div class="form-group">
+              <label for="contact-name" data-i18n="lbl_name">Handle / Name</label>
+              <input type="text" id="contact-name" class="form-control" required placeholder="e.g. Alex // Hardware Lab" data-cursor="[TYPE]" />
+            </div>
+            <div class="form-group">
+              <label for="contact-email" data-i18n="lbl_email">Return Address</label>
+              <input type="email" id="contact-email" class="form-control" required placeholder="you@domain.com" data-cursor="[TYPE]" dir="ltr" />
+            </div>
+            <div class="form-group">
+              <label for="contact-msg" data-i18n="lbl_msg">Transmission</label>
+              <textarea id="contact-msg" class="form-control" required placeholder="Describe the rig, bug, mod, or build idea..." data-cursor="[TYPE]"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btn_send" data-cursor="[TRANSMIT]">Send Transmission ▸</button>
+            <div class="form-feedback" id="form-feedback" role="status"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================
+       5. INTERACTIVE AULA F75 KEYBOARD RGB STRIP & FOOTER
+       ================================================================= -->
+  <footer class="kb-footer">
+    <div class="container">
+      <div class="aula-strip reveal">
+        <div class="aula-meta">
+          <span data-i18n="strip_title">AULA F75 // INTERACTIVE RGB LIGHTING STRIP</span>
+          <span><span data-i18n="strip_active">ACTIVE PROFILE:</span> <strong id="strip-mode-label" style="color:var(--accent)">Cyber Cyan</strong> · <span id="strip-hint">Click keys or press Shift+Tab</span></span>
+        </div>
+        <div class="aula-row" id="aula-row">
+          <button type="button" class="keycap" data-key="ESC" data-cursor="[KEY]">ESC</button>
+          <button type="button" class="keycap" data-key="FN" data-cursor="[CYCLE RGB]">FN</button>
+          <button type="button" class="keycap wide" data-key="TAB" data-cursor="[CYCLE RGB]">TAB ⇄</button>
+          <button type="button" class="keycap mode-active" data-mode="cyan" data-key="1" data-cursor="[CYAN]">1 CYAN</button>
+          <button type="button" class="keycap" data-mode="wave" data-key="2" data-cursor="[WAVE]">2 WAVE</button>
+          <button type="button" class="keycap" data-mode="mono" data-key="3" data-cursor="[MONO]">3 MONO</button>
+          <button type="button" class="keycap" data-mode="red" data-key="4" data-cursor="[RED]">4 RED</button>
+          <button type="button" class="keycap space" data-key="SPACE" data-cursor="[THOCK]">AULA F75 WIRED</button>
+          <button type="button" class="keycap wide" data-key="OC" data-cursor="[OVERCLOCK]">OC ⚡</button>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span id="footer-copy">© <span id="year-now">2026</span> Moaaz · Built for trial, error &amp; peak frametimes.</span>
+        <span><span data-i18n="footer_repo">Live Repo:</span> <a href="https://github.com/moaazbassiet-lab" target="_blank" rel="noopener noreferrer" class="ltr-keep">github.com/moaazbassiet-lab</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-over Project Detail Modal -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="slide-drawer" id="project-drawer" aria-hidden="true" role="dialog" aria-label="Project Details">
+    <div class="drawer-header">
+      <div>
+        <div class="section-eyebrow" id="drawer-cat" style="margin-bottom:6px;">GITHUB LABS</div>
+        <h3 id="drawer-title" style="font-family:var(--font-hero);font-size:26px;font-weight:800;">Project</h3>
+      </div>
+      <button type="button" class="drawer-close" id="drawer-close-btn" data-cursor="[CLOSE]">ESC ✕</button>
+    </div>
+    <p id="drawer-desc" style="color:var(--text-secondary);font-size:14.5px;line-height:1.65;margin-bottom:18px;"></p>
+    <div class="drawer-meta" id="drawer-meta"></div>
+    <div class="ba-grid">
+      <div class="ba-box before">
+        <div class="ba-title" data-i18n="ba_before">Before // Bottleneck</div>
+        <p id="drawer-before"></p>
+      </div>
+      <div class="ba-box after">
+        <div class="ba-title" data-i18n="ba_after">After // Restored</div>
+        <p id="drawer-after"></p>
+      </div>
+    </div>
+    <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border-subtle);display:flex;gap:12px;flex-wrap:wrap;">
+      <a href="https://github.com/moaazbassiet-lab" target="_blank" rel="noopener noreferrer" id="drawer-gh-link" class="btn btn-primary" data-i18n="btn_open_gh" data-cursor="[OPEN REPO]">Open on GitHub ↗</a>
+      <button type="button" class="btn btn-ghost" id="drawer-close-btn-2" data-i18n="btn_close" data-cursor="[CLOSE]">Close</button>
+    </div>
+  </aside>
+
+  <!-- Hidden "Fix the Error 133" Mini-Game Modal -->
+  <div class="modal-overlay" id="err133-modal" aria-hidden="true" role="dialog" aria-label="Error Code 133 Diagnostic Mini-Game">
+    <div class="err-modal" id="err-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <span style="color:#ff4ca0;font-weight:700;font-size:13px;" id="err-modal-title">⚠ ERROR CODE 133 // STUCK AUTH LOOP</span>
+        <button type="button" class="drawer-close" id="err-close-btn" data-cursor="[CLOSE]">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:8px;" id="err-status-text">0% - Authentication in progress... (looping indefinitely)</p>
+      <div class="err-loop-bar">
+        <div class="err-loop-fill" id="err-loop-fill"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:12px;">
+        <span id="err-step-counter">STEP 0 / 5</span>
+        <span id="err-attempts">RETRIES: 0</span>
+      </div>
+      <div class="diag-switches" id="diag-switches">
+        <button type="button" class="diag-btn" data-step="3" data-cursor="[SWITCH]" id="diag-3">[C] Purge Temp Cache</button>
+        <button type="button" class="diag-btn" data-step="1" data-cursor="[SWITCH]" id="diag-1">[A] Inspect Error Log</button>
+        <button type="button" class="diag-btn" data-step="5" data-cursor="[SWITCH]" id="diag-5">[E] Reboot Launcher</button>
+        <button type="button" class="diag-btn" data-step="2" data-cursor="[SWITCH]" id="diag-2">[B] Kill Auth Daemon</button>
+        <button type="button" class="diag-btn" data-step="4" data-cursor="[SWITCH]" id="diag-4" style="grid-column:1 / -1;">[D] Reset Winsock / Network Socket</button>
+      </div>
+      <div class="err-log" id="err-log">Hint: Diagnose before killing processes. Purge cache before resetting sockets. Reboot last.</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-ghost" id="err-reset-btn" style="padding:7px 14px;font-size:11px;" data-i18n="btn_reset_diag">Reset Diagnostic</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ===================================================================
+         0. SAFE STORAGE HELPERS
+         =================================================================== */
+      const STORAGE_KEYS = {
+        lang: 'moaaz_lang_v1',
+        rgb: 'moaaz_rgb_v1',
+        errSolved: 'moaaz_err133_solved_v1',
+        ghCache: 'moaaz_gh_cache_v1'
+      };
+      function safeGet(key, fallback = null) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch (_) {}
+      }
+
+      /* ===================================================================
+         1. BILINGUAL DICTIONARY (EN / AR)
+         =================================================================== */
+      const I18N = {
+        en: {
+          page_title: 'Moaaz // Hardware & Software Workbench',
+          nav_rig: 'The Rig',
+          nav_terminal: 'Terminal',
+          nav_terminal_full: 'Terminal Sandbox',
+          nav_projects: 'Projects',
+          nav_projects_full: 'GitHub & Projects',
+          nav_contact: 'Contact',
+          nav_contact_full: 'Contact Terminal',
+          lang_btn: 'عربي',
+          sfx_on: 'SFX: ON',
+          sfx_off: 'SFX: OFF',
+          oc_label: 'Overclock',
+          cycle_rgb: '🎨 Cycle RGB',
+          boot_skip: 'SKIP BOOT',
+          boot_footer: 'AULA F75 DETECTED · WIRED USB',
+          boot_steps: [
+            { text: 'Loading GTX 1650...', status: 'OK' },
+            { text: '16GB DDR4 Memory Check...', status: 'OK' },
+            { text: 'Connecting AULA F75 Mechanical (Wired)...', status: 'SYNCED' },
+            { text: 'Mounting moaazbassiet-lab...', status: 'READY' }
+          ],
+          rgb_modes: {
+            cyan: 'Cyber Cyan',
+            wave: 'RGB Wave',
+            mono: 'Stealth Mono',
+            red: 'Overclock Red'
+          },
+          hero_tag: 'STATUS: ONLINE // HARDWARE WORKBENCH',
+          hero_h1_1: 'Break.',
+          hero_h1_2: 'Fix. Optimize.',
+          hero_h1_3: 'Repeat.',
+          hero_sub: `I'm <strong>Moaaz</strong> — a relentless PC tinkerer, gamer, and cross-platform problem solver who pushes hardware, game engines, custom launchers, and peripherals past stock limits through hands-on trial and error.`,
+          cta_projects: 'Explore Projects ↗',
+          cta_contact: 'Contact Me',
+          plat_win: 'Windows Tweaks',
+          plat_mac: 'macOS Workarounds',
+          plat_and: 'Android Modding',
+          hud_title: 'SYS_HUD // DAILY DRIVER',
+          hud_nominal: 'Nominal',
+          spec_k_gpu: 'GPU',
+          spec_k_ram: 'RAM',
+          spec_k_kbd: 'PERIPHERAL',
+          hud_click_hint: 'CLICK ANY SPEC TO INSPECT',
+          err_badge: '⚠ Error Code 133',
+          err_badge_done: '✓ SYSTEM RESTORED',
+          specs: {
+            gpu: '<strong>[GPU // GTX 1650]</strong> Tuned driver profiles, shader cache clears, and aggressive thermal management to squeeze every last playable frame out of modern engines.',
+            ram: '<strong>[RAM // 16GB DDR4]</strong> Background process trimming, standby-list hygiene, and lean OS tuning so heavy modding tools, browsers, and games never choke.',
+            kbd: '<strong>[PERIPHERAL // AULA F75 Wired]</strong> Zero-latency wired mechanical input with a thocky switch profile. Flip <strong>SFX: ON</strong> in the header to hear Web Audio synthesized clicks.'
+          },
+          marquee: ['PC Hardware', 'Lua Tools', 'Modding', 'Troubleshooting', 'Windows Tweaks', 'Cross-Platform'],
+          eyebrow_term: 'MODULE 02 // INTERACTIVE SHELL',
+          term_title: 'Terminal & About Me',
+          term_sub: 'Click a preset command or type your own below to inspect my rig philosophy, troubleshooting workflow, and tinkerer mindset. Use ↑/↓ for command history.',
+          term_placeholder: 'Type help, specs, games, github, vibe, debug, lang...',
+          eyebrow_proj: 'MODULE 03 // LIVE REPOSITORIES',
+          proj_title: 'GitHub Labs & Projects',
+          proj_sub: `Auto-synced directly from <strong class="ltr-keep" style="color:var(--accent)">github.com/moaazbassiet-lab</strong>, paired with core PC modding and troubleshooting workbench entries. Click any card for a before/after breakdown.`,
+          stat_repos: 'Public Repos',
+          stat_stars: 'Total Stars',
+          stat_followers: 'Followers',
+          stat_stack: 'Primary Stack',
+          filter_all: 'All',
+          filter_github: 'GitHub Labs',
+          filter_modding: 'PC & Modding',
+          filter_trouble: 'Troubleshooting',
+          btn_sync: '↻ Sync GitHub',
+          gh_querying: 'Querying live GitHub API for moaazbassiet-lab...',
+          gh_live: (n) => `Live GitHub API synced · ${n} public repo(s) loaded`,
+          gh_cached: (n) => `Cached GitHub snapshot · ${n} public repo(s) loaded`,
+          gh_empty: 'GitHub connected (0 public repos yet) · Showing offline workbench entries',
+          gh_fallback: 'GitHub API rate-limited or offline · Displaying curated workbench cards',
+          lab_note: 'LAB NOTE',
+          inspect_link: 'Inspect ↗',
+          no_entries: (cat) => `No entries in "${cat}" yet.`,
+          ba_before: 'Before // Bottleneck',
+          ba_after: 'After // Restored',
+          btn_open_gh: 'Open on GitHub ↗',
+          btn_close: 'Close',
+          eyebrow_contact: 'MODULE 04 // OPEN CHANNEL',
+          contact_title: 'Contact Terminal',
+          contact_sub: 'Got a stubborn error loop, a modding experiment, or a project worth pushing to the limit? Ping me directly.',
+          direct_email_tag: '// DIRECT EMAIL',
+          direct_email_desc: 'Zero fluff. Copy the address below or open your mail client directly.',
+          btn_copy_email: 'Copy Email',
+          btn_github_profile: 'GitHub Profile ↗',
+          err_footer_btn: '⚠ Fix Error 133',
+          lbl_name: 'Handle / Name',
+          ph_name: 'e.g. Alex // Hardware Lab',
+          lbl_email: 'Return Address',
+          lbl_msg: 'Transmission',
+          ph_msg: 'Describe the rig, bug, mod, or build idea...',
+          btn_send: 'Send Transmission ▸',
+          strip_title: 'AULA F75 // INTERACTIVE RGB LIGHTING STRIP',
+          strip_active: 'ACTIVE PROFILE:',
+          strip_hint: 'Click keys or press Shift+Tab',
+          footer_copy: (y) => `© ${y} Moaaz · Built for trial, error & peak frametimes.`,
+          footer_repo: 'Live Repo:',
+          toast_copied: 'EMAIL COPIED TO CLIPBOARD',
+          toast_rgb: (name) => `RGB MODE: ${name.toUpperCase()}`,
+          toast_oc_on: 'OVERCLOCK MODE ENGAGED ⚡',
+          toast_oc_off: 'STOCK CLOCKS RESTORED',
+          toast_sent: 'TRANSMISSION READY',
+          toast_solved: 'EASTER EGG: SYSTEM RESTORED!',
+          toast_lang: 'LANGUAGE: ENGLISH (LTR)',
+          form_ready: (n, e) => `✓ Transmission staged for ${n} (${e}).`,
+          form_mail_link: 'Open Mail App ↗',
+          err_title: '⚠ ERROR CODE 133 // STUCK AUTH LOOP',
+          err_title_solved: '✓ SYSTEM RESTORED // BADGE UNLOCKED',
+          err_status_init: '0% - Authentication in progress... (looping indefinitely)',
+          err_status_step: (s) => `${s * 20}% - Clearing loop stage ${s}...`,
+          err_status_solved: '100% - Launcher verified. No loop detected!',
+          err_step_label: (s) => `STEP ${s} / 5`,
+          err_retries_label: (r) => `RETRIES: ${r}`,
+          err_hint: 'Hint: Diagnose before killing processes. Purge cache before resetting sockets. Reboot last.',
+          err_wrong: 'Out of order! The auth loop bounced back. Try another diagnostic step.',
+          btn_reset_diag: 'Reset Diagnostic',
+          diag_labels: {
+            1: '[A] Inspect Error Log',
+            2: '[B] Kill Auth Daemon',
+            3: '[C] Purge Temp Cache',
+            4: '[D] Reset Winsock / Network Socket',
+            5: '[E] Reboot Launcher'
+          },
+          err_logs: {
+            1: 'Error log parsed: AuthDaemon PID 4133 hung on stale token.',
+            2: 'AuthDaemon terminated cleanly. Locks released.',
+            3: 'Temp cache purged (stale session files removed).',
+            4: 'Network sockets reset. Fresh handshake path ready.',
+            5: 'SYSTEM RESTORED! Stubborn Error Code 133 cleared cleanly.'
+          },
+          term: {
+            help: `<span class="hi">Available commands:</span>
+  <strong>specs</strong>   — Daily driver hardware &amp; peripheral HUD
+  <strong>games</strong>   — How I treat engines, mods &amp; frame pacing
+  <strong>github</strong>  — Live repo link &amp; lab status
+  <strong>vibe</strong>    — Philosophy on tinkering &amp; breaking things
+  <strong>debug</strong>   — My 5-step troubleshooting loop
+  <strong>rgb</strong>     — Cycle keyboard lighting mode
+  <strong>oc</strong>      — Toggle Overclock stress-test HUD
+  <strong>lang</strong>    — Switch English / Arabic (RTL)
+  <strong>err133</strong>  — Launch hidden diagnostic mini-game
+  <strong>clear</strong>   — Clear console output`,
+            specs: `<span class="ok">[WORKBENCH RIG]</span>
+  GPU:        NVIDIA GTX 1650
+  RAM:        16GB DDR4
+  PERIPHERAL: AULA F75 Mechanical (Wired)
+  PLATFORMS:  Windows · macOS · Android`,
+            games: `I love pushing game engines, custom launchers, and mods until they squeak — then tuning graphics drivers, shaders, and Lua scripts until frametimes lock flat. Every crash is just another clue.`,
+            vibe: `<strong>BREAK. FIX. OPTIMIZE. REPEAT.</strong>
+No magic shortcuts — just relentless curiosity, clean rollbacks, and trial-and-error debugging until the stubbornest error gives up.`,
+            debug: `<span class="hi">STANDARD ISOLATION PROTOCOL:</span>
+  1. Read the actual error log (don't guess)
+  2. Kill hung background daemons
+  3. Purge corrupted temp/auth cache
+  4. Reset sockets / config state
+  5. Relaunch &amp; verify stability`,
+            not_found: (c) => `<span class="warn">Command not found:</span> "${c}". Type <strong>help</strong> for available commands.`
+          }
+        },
+        ar: {
+          page_title: 'معاذ // منصة العتاد والبرمجيات',
+          nav_rig: 'الجهاز',
+          nav_terminal: 'الطرفية',
+          nav_terminal_full: 'محاكي الطرفية',
+          nav_projects: 'المشاريع',
+          nav_projects_full: 'جيت هب والمشاريع',
+          nav_contact: 'تواصل',
+          nav_contact_full: 'محطة التواصل',
+          lang_btn: 'EN',
+          sfx_on: 'الصوت: يعمل',
+          sfx_off: 'الصوت: صامت',
+          oc_label: 'كسر السرعة',
+          cycle_rgb: '🎨 تبديل RGB',
+          boot_skip: 'تخطي الإقلاع',
+          boot_footer: 'تم اكتشاف AULA F75 · سلكي USB',
+          boot_steps: [
+            { text: 'جاري تحميل بطاقة GTX 1650...', status: 'تم' },
+            { text: 'فحص ذاكرة 16GB DDR4...', status: 'سليم' },
+            { text: 'ربط لوحة المفاتيح AULA F75 الميكانيكية...', status: 'متزامن' },
+            { text: 'تحميل مختبر moaazbassiet-lab...', status: 'جاهز' }
+          ],
+          rgb_modes: {
+            cyan: 'سماوي سايبر',
+            wave: 'موجة RGB',
+            mono: 'أحادي متخفي',
+            red: 'أحمر الأداء'
+          },
+          hero_tag: 'الحالة: متصل // منصة الاختبار والتعديل',
+          hero_h1_1: 'اكسر.',
+          hero_h1_2: 'أصلح. حسّن.',
+          hero_h1_3: 'كرر.',
+          hero_sub: `أنا <strong>معاذ</strong> — مهووس تعديل أجهزة، لاعب، ومحلّل مشاكل متعدد المنصات أدفع العتاد ومحركات الألعاب والمشغلات المخصصة والطرفيات إلى أقصى حدودها عبر التجربة والخطأ.`,
+          cta_projects: 'استكشف المشاريع ↗',
+          cta_contact: 'تواصل معي',
+          plat_win: 'تعديلات ويندوز',
+          plat_mac: 'حلول ماك',
+          plat_and: 'تعديلات أندرويد',
+          hud_title: 'SYS_HUD // العتاد اليومي',
+          hud_nominal: 'مستقر',
+          spec_k_gpu: 'بطاقة الرسوميات',
+          spec_k_ram: 'الذاكرة',
+          spec_k_kbd: 'الطرفيات',
+          hud_click_hint: 'اضغط على أي مواصفة للفحص',
+          err_badge: '⚠ خطأ برقم 133',
+          err_badge_done: '✓ تمت استعادة النظام',
+          specs: {
+            gpu: '<strong>[GPU // GTX 1650]</strong> ضبط تعريفات الرسوميات، تنظيف ذاكرة الشيدر، وإدارة الحرارة لاستخراج أعلى إطارات مستقرة من الألعاب الحديثة.',
+            ram: '<strong>[RAM // 16GB DDR4]</strong> تقليص العمليات في الخلفية وتنظيم الذاكرة لضمان عمل أدوات التعديل والمتصفحات والألعاب دون أي اختناق.',
+            kbd: '<strong>[PERIPHERAL // AULA F75 Wired]</strong> استجابة سلكية فورية بصوت مفاتيح ميكانيكية مميز. فعّل <strong>الصوت</strong> في الأعلى لسماع النقرات المركّبة برمجياً.'
+          },
+          marquee: ['عتاد الحاسوب', 'أدوات Lua', 'التعديل والمودات', 'حل الأعطال', 'تعديلات ويندوز', 'متعدد المنصات'],
+          eyebrow_term: 'الوحدة 02 // الطرفية التفاعلية',
+          term_title: 'الطرفية ونبذة عني',
+          term_sub: 'اضغط على أمر جاهز أو اكتب الأمر أدناه لاكتشاف فلسفتي في العتاد ومنهجية حل الأعطال. استخدم ↑/↓ لتصفح سجل الأوامر.',
+          term_placeholder: 'اكتب help أو specs أو games أو github أو vibe أو debug أو lang...',
+          eyebrow_proj: 'الوحدة 03 // المستودعات المباشرة',
+          proj_title: 'مختبرات GitHub والمشاريع',
+          proj_sub: `مزامنة تلقائية مباشرة من <strong class="ltr-keep" style="color:var(--accent)">github.com/moaazbassiet-lab</strong> مع ملاحظات تعديل العتاد وحل المشكلات. اضغط على أي بطاقة لعرض مقارنة قبل وبعد.`,
+          stat_repos: 'المستودعات العامة',
+          stat_stars: 'إجمالي النجوم',
+          stat_followers: 'المتابعون',
+          stat_stack: 'التقنية الأساسية',
+          filter_all: 'الكل',
+          filter_github: 'مختبرات GitHub',
+          filter_modding: 'العتاد والمودات',
+          filter_trouble: 'حل الأعطال',
+          btn_sync: '↻ مزامنة GitHub',
+          gh_querying: 'جاري الاتصال المباشر بواجهة GitHub...',
+          gh_live: (n) => `تمت المزامنة المباشرة مع GitHub · تم تحميل ${n} مستودع`,
+          gh_cached: (n) => `تم التحميل من الذاكرة المؤقتة · ${n} مستودع`,
+          gh_empty: 'تم الاتصال بـ GitHub (لا توجد مستودعات عامة بعد) · عرض مشاريع المختبر المحلية',
+          gh_fallback: 'واجهة GitHub غير متاحة أو بلغت الحد · عرض مشاريع المختبر المختارة',
+          lab_note: 'ملاحظة مختبر',
+          inspect_link: 'فحص ↗',
+          no_entries: (cat) => `لا توجد عناصر في "${cat}" حالياً.`,
+          ba_before: 'قبل // العنق والمشكلة',
+          ba_after: 'بعد // الحل والأداء',
+          btn_open_gh: 'فتح على GitHub ↗',
+          btn_close: 'إغلاق',
+          eyebrow_contact: 'الوحدة 04 // قناة مفتوحة',
+          contact_title: 'محطة التواصل',
+          contact_sub: 'لديك خطأ عنيد، تجربة تعديل، أو مشروع يستحق الوصول إلى أقصى أداء؟ تواصل معي مباشرة.',
+          direct_email_tag: '// البريد المباشر',
+          direct_email_desc: 'بدون تعقيد. انسخ البريد أدناه أو افتح تطبيق البريد مباشرة.',
+          btn_copy_email: 'نسخ البريد',
+          btn_github_profile: 'ملف GitHub ↗',
+          err_footer_btn: '⚠ إصلاح خطأ 133',
+          lbl_name: 'الاسم / المعرّف',
+          ph_name: 'مثال: أحمد // مختبر العتاد',
+          lbl_email: 'بريد الرد',
+          lbl_msg: 'الرسالة',
+          ph_msg: 'اشرح المشكلة، الجهاز، التعديل، أو فكرة المشروع...',
+          btn_send: 'إرسال الإشارة ◂',
+          strip_title: 'لوحة AULA F75 // شريط إضاءة RGB التفاعلي',
+          strip_active: 'النمط النشط:',
+          strip_hint: 'اضغط الأزرار أو Shift+Tab',
+          footer_copy: (y) => `© ${y} معاذ · صُنع للتجربة والخطأ وأعلى استقرار للإطارات.`,
+          footer_repo: 'المستودع المباشر:',
+          toast_copied: 'تم نسخ البريد إلى الحافظة',
+          toast_rgb: (name) => `نمط RGB: ${name}`,
+          toast_oc_on: 'تم تفعيل وضع كسر السرعة ⚡',
+          toast_oc_off: 'تمت استعادة الإعدادات القياسية',
+          toast_sent: 'تم تجهيز الرسالة',
+          toast_solved: 'مفاجأة! تمت استعادة النظام بنجاح',
+          toast_lang: 'اللغة: العربية (RTL)',
+          form_ready: (n, e) => `✓ تم تجهيز الرسالة لـ ${n} (${e}).`,
+          form_mail_link: 'فتح تطبيق البريد ↗',
+          err_title: '⚠ خطأ 133 // حلقة مصادقة عالقة',
+          err_title_solved: '✓ تمت استعادة النظام // تم فتح الشارة',
+          err_status_init: '0% - جاري المصادقة... (عالق في حلقة لا نهائية)',
+          err_status_step: (s) => `${s * 20}% - جاري معالجة المرحلة ${s}...`,
+          err_status_solved: '100% - تم التحقق من المشغّل بنجاح!',
+          err_step_label: (s) => `الخطوة ${s} / 5`,
+          err_retries_label: (r) => `المحاولات: ${r}`,
+          err_hint: 'تلميح: افحص السجل قبل إيقاف العمليات. امسح الكاش قبل إعادة ضبط الشبكة. أعد التشغيل أخيراً.',
+          err_wrong: 'الترتيب غير صحيح! عادت حلقة المصادقة للالتفاف. جرّب خطوة أخرى.',
+          btn_reset_diag: 'إعادة التشخيص',
+          diag_labels: {
+            1: '[A] فحص سجل الأخطاء',
+            2: '[B] إنهاء خدمة المصادقة',
+            3: '[C] مسح الملفات المؤقتة',
+            4: '[D] إعادة ضبط مقبس الشبكة',
+            5: '[E] إعادة تشغيل المشغّل'
+          },
+          err_logs: {
+            1: 'تم تحليل السجل: العملية AuthDaemon عالقة على جلسة قديمة.',
+            2: 'تم إنهاء AuthDaemon وتحرير القفل بنجاح.',
+            3: 'تم مسح الكاش المؤقت وإزالة الملفات التالفة.',
+            4: 'تمت إعادة ضبط مقابس الشبكة وتجهيز مسار اتصال نظيف.',
+            5: 'تمت استعادة النظام! تم حل خطأ 133 العنيد بالكامل.'
+          },
+          term: {
+            help: `<span class="hi">الأوامر المتاحة:</span>
+  <strong>specs</strong>   — مواصفات الجهاز اليومي والطرفيات
+  <strong>games</strong>   — أسلوب تعاملي مع الألعاب والمودات والإطارات
+  <strong>github</strong>  — رابط GitHub وحالة المزامنة
+  <strong>vibe</strong>    — فلسفة التجربة وكسر الحدود
+  <strong>debug</strong>   — بروتوكول حل الأعطال من 5 خطوات
+  <strong>rgb</strong>     — تبديل نمط إضاءة RGB
+  <strong>oc</strong>      — تفعيل/إيقاف وضع كسر السرعة
+  <strong>lang</strong>    — التبديل بين العربية والإنجليزية
+  <strong>err133</strong>  — تشغيل لعبة التشخيص المخفية
+  <strong>clear</strong>   — مسح شاشة الطرفية`,
+            specs: `<span class="ok">[عتاد منصة العمل]</span>
+  GPU:        NVIDIA GTX 1650
+  RAM:        16GB DDR4
+  PERIPHERAL: AULA F75 Mechanical (Wired)
+  PLATFORMS:  Windows · macOS · Android`,
+            games: `أستمتع بدفع محركات الألعاب والمشغلات المخصصة والمودات إلى أقصى حدودها، ثم ضبط التعريفات والشيدر وسكربتات Lua حتى تستقر الإطارات. كل عطل مجرد دليل جديد للحل.`,
+            vibe: `<strong>اكسر. أصلح. حسّن. كرر.</strong>
+لا توجد حلول سحرية — فقط فضول لا يتوقف، نسخ احتياطية نظيفة، وتجربة وخطأ حتى يستسلم أعند عطل.`,
+            debug: `<span class="hi">بروتوكول العزل القياسي:</span>
+  1. اقرأ سجل الخطأ الفعلي (لا تخمّن)
+  2. أوقف العمليات العالقة في الخلفية
+  3. امسح الكاش المؤقت التالف
+  4. أعد ضبط مقابس الشبكة والإعدادات
+  5. أعد التشغيل وتحقق من الاستقرار`,
+            not_found: (c) => `<span class="warn">الأمر غير معروف:</span> "${c}". اكتب <strong>help</strong> لعرض الأوامر المتاحة.`
+          }
+        }
+      };
+
+      const RGB_MODES = ['cyan', 'wave', 'mono', 'red'];
+
+      const FALLBACK_PROJECTS = [
+        {
+          id: 'fb-lua-workbench',
+          name: 'lua-launcher-tweaks',
+          category: 'modding',
+          language: 'Lua',
+          stars: 0,
+          description_en: 'Offline showcase entry: modular Lua script helpers for customizing game engine configs, hotkeys, and lightweight launcher diagnostics.',
+          description_ar: 'بطاقة محلية: أدوات Lua معيارية لتخصيص إعدادات محركات الألعاب والاختصارات وتشخيص المشغلات الخفيفة.',
+          before_en: 'Stock configs locked behind repetitive manual edits and fragile launch flags that broke on every patch.',
+          before_ar: 'إعدادات افتراضية تتطلب تعديلات يدوية متكررة وتتعطل مع كل تحديث جديد.',
+          after_en: 'Repeatable Lua-driven presets with instant rollback backups and clean diagnostic logging.',
+          after_ar: 'إعدادات مسبقة قابلة للتكرار عبر Lua مع نسخ احتياطية فورية وسجلات تشخيص واضحة.',
+          url: 'https://github.com/moaazbassiet-lab',
+          isFallback: true
+        },
+        {
+          id: 'fb-err133-playbook',
+          name: 'error-133-auth-loop-notes',
+          category: 'troubleshooting',
+          language: 'Markdown',
+          stars: 0,
+          description_en: 'Offline showcase entry: step-by-step isolation notes for clearing stuck authentication loops, stale caches, and socket timeouts on Windows.',
+          description_ar: 'بطاقة محلية: ملاحظات عزل خطوة بخطوة لإنهاء حلقات المصادقة العالقة ومسح الكاش وإصلاح مهلة الاتصال على ويندوز.',
+          before_en: 'Launchers freezing endlessly at "0% - Authentication in progress" with zero actionable error output.',
+          before_ar: 'تجمّد المشغّل باستمرار عند 0% دون أي رسالة خطأ واضحة تساعد على الحل.',
+          after_en: 'Structured 5-step teardown (log inspect, daemon kill, cache purge, socket reset, relaunch) restoring access cleanly.',
+          after_ar: 'خطوات منظمة من 5 مراحل (فحص السجل، إنهاء العملية، مسح الكاش، ضبط الشبكة، إعادة التشغيل) تستعيد الدخول بسلاسة.',
+          url: 'https://github.com/moaazbassiet-lab',
+          isFallback: true
+        },
+        {
+          id: 'fb-gtx1650-tuning',
+          name: 'gtx1650-frametime-lab',
+          category: 'modding',
+          language: 'Config',
+          stars: 0,
+          description_en: 'Offline showcase entry: trial-and-error driver, shader cache, and frame-pacing notes tuned specifically for GTX 1650 + 16GB DDR4 setups.',
+          description_ar: 'بطاقة محلية: ملاحظات ضبط التعريفات وذاكرة الشيدر واستقرار الإطارات المخصصة لأجهزة GTX 1650 و16GB DDR4.',
+          before_en: 'Noticeable shader stutter, inconsistent 1% lows, and unnecessary background GPU contention.',
+          before_ar: 'تقطعات ملحوظة بسبب الشيدر وتذبذب في الإطارات الدنيا نتيجة عمليات الخلفية.',
+          after_en: 'Leaner driver settings, cleaner cache rotation, and steadier frametimes across competitive and modded titles.',
+          after_ar: 'إعدادات تعريف أنظف وتدوير منتظم للكاش وأزمنة إطارات أكثر ثباتاً في الألعاب التنافسية والمعدلة.',
+          url: 'https://github.com/moaazbassiet-lab',
+          isFallback: true
+        },
+        {
+          id: 'fb-crossplatform-kit',
+          name: 'win-mac-android-fixes',
+          category: 'troubleshooting',
+          language: 'Shell',
+          stars: 0,
+          description_en: 'Offline showcase entry: cross-platform problem-solving snippets for syncing files, resolving driver quirks, and repairing broken app states across Windows, Mac, and Android.',
+          description_ar: 'بطاقة محلية: حلول ومقتطفات عملية متعددة المنصات لمزامنة الملفات وحل مشاكل التعريفات والتطبيقات على ويندوز وماك وأندرويد.',
+          before_en: 'Platform-specific bugs slowing down workflows and forcing blind reinstalls.',
+          before_ar: 'أعطال خاصة بكل نظام تبطئ العمل وتدفع نحو إعادة التثبيت الكامل دون داعٍ.',
+          after_en: 'Targeted diagnostic checklists that isolate root causes fast without wiping working setups.',
+          after_ar: 'قوائم فحص موجهة تعزل السبب الجذري بسرعة دون مسح الإعدادات السليمة.',
+          url: 'https://github.com/moaazbassiet-lab',
+          isFallback: true
+        }
+      ];
+
+      /* ===================================================================
+         2. STATE
+         =================================================================== */
+      const savedRgb = safeGet(STORAGE_KEYS.rgb, 'cyan');
+      const initialRgbIdx = Math.max(0, RGB_MODES.indexOf(savedRgb));
+      const savedLang = safeGet(STORAGE_KEYS.lang, 'en');
+      const savedSolved = safeGet(STORAGE_KEYS.errSolved, '0') === '1';
+
+      let state = {
+        lang: savedLang === 'ar' ? 'ar' : 'en',
+        rgbIndex: initialRgbIdx,
+        overclock: false,
+        audioEnabled: false,
+        filter: 'all',
+        selectedSpec: 'gpu',
+        projects: [],
+        activeProject: null,
+        errStep: savedSolved ? 5 : 0,
+        errAttempts: 0,
+        errSolved: savedSolved,
+        githubLive: false,
+        ghStatusKey: 'gh_querying',
+        ghStatusCount: 0,
+        cmdHistory: [],
+        cmdHistoryIdx: -1
+      };
+
+      const t = () => I18N[state.lang];
+
+      /* ===================================================================
+         3. WEB AUDIO API — AULA F75 THOCKY MECHANICAL SWITCH SYNTH
+         =================================================================== */
+      let audioCtx = null;
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      function playThock(pitchMod = 1) {
+        if (!state.audioEnabled) return;
+        ensureAudio();
+        if (!audioCtx) return;
+
+        try {
+          const now = audioCtx.currentTime;
+          const randPitch = (0.94 + Math.random() * 0.12) * pitchMod;
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(165 * randPitch, now);
+          osc.frequency.exponentialRampToValueAtTime(52 * randPitch, now + 0.045);
+
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.014);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(2200 * randPitch, now);
+          filter.Q.setValueAtTime(1.8, now);
+
+          const nGain = audioCtx.createGain();
+          nGain.gain.setValueAtTime(0.13, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
+
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(audioCtx.destination);
+          noise.start(now);
+        } catch (_) {}
+      }
+
+      /* ===================================================================
+         4. TOAST & SCROLL PROGRESS BAR
+         =================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      const progressBar = document.getElementById('scroll-progress');
+      window.addEventListener('scroll', () => {
+        const doc = document.documentElement;
+        const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+        progressBar.style.width = `${pct.toFixed(1)}%`;
+      }, { passive: true });
+
+      /* ===================================================================
+         5. LANGUAGE APPLICATION (EN <-> AR RTL)
+         =================================================================== */
+      function renderMarquee() {
+        const track = document.getElementById('marquee-track');
+        const items = [...t().marquee, ...t().marquee];
+        track.innerHTML = items.map((label) => `<span class="marquee-item">${escapeHtml(label)} <span class="marquee-sep">◆</span></span>`).join('');
+      }
+
+      function updateErrBadgeAndModalText() {
+        const d = t();
+        const errBtn = document.getElementById('err133-btn');
+        const errFooterBtn = document.getElementById('err133-footer-btn');
+        if (state.errSolved) {
+          errBtn.textContent = d.err_badge_done;
+          errBtn.classList.add('restored');
+          errFooterBtn.textContent = d.err_badge_done;
+          errFooterBtn.classList.add('restored');
+          document.getElementById('err-modal-title').textContent = d.err_title_solved;
+          document.getElementById('err-modal-title').style.color = '#39ff14';
+          document.getElementById('err-status-text').textContent = d.err_status_solved;
+          document.getElementById('err-loop-fill').style.width = '100%';
+          document.getElementById('err-loop-fill').style.background = '#39ff14';
+          document.getElementById('err-modal-box').classList.add('solved');
+          document.getElementById('err-log').textContent = d.err_logs[5];
+        } else {
+          errBtn.textContent = d.err_badge;
+          errBtn.classList.remove('restored');
+          errFooterBtn.textContent = d.err_footer_btn;
+          errFooterBtn.classList.remove('restored');
+          document.getElementById('err-modal-title').textContent = d.err_title;
+          document.getElementById('err-modal-title').style.color = '#ff4ca0';
+          document.getElementById('err-status-text').textContent = state.errStep > 0 ? d.err_status_step(state.errStep) : d.err_status_init;
+          document.getElementById('err-loop-fill').style.width = `${Math.max(12, state.errStep * 20)}%`;
+          document.getElementById('err-loop-fill').style.background = '#ff007c';
+          document.getElementById('err-modal-box').classList.remove('solved');
+          document.getElementById('err-log').textContent = state.errStep > 0 ? d.err_logs[state.errStep] : d.err_hint;
+        }
+        document.getElementById('err-step-counter').textContent = d.err_step_label(state.errStep);
+        document.getElementById('err-attempts').textContent = d.err_retries_label(state.errAttempts);
+        [1, 2, 3, 4, 5].forEach((step) => {
+          const btn = document.getElementById(`diag-${step}`);
+          if (btn) btn.textContent = d.diag_labels[step];
+        });
+      }
+
+      function updateGhStatusText() {
+        const d = t();
+        const el = document.getElementById('gh-source-text');
+        const dot = document.getElementById('gh-source-dot');
+        if (state.ghStatusKey === 'gh_live') {
+          el.textContent = d.gh_live(state.ghStatusCount);
+          dot.classList.remove('fallback');
+        } else if (state.ghStatusKey === 'gh_cached') {
+          el.textContent = d.gh_cached(state.ghStatusCount);
+          dot.classList.remove('fallback');
+        } else if (state.ghStatusKey === 'gh_empty') {
+          el.textContent = d.gh_empty;
+          dot.classList.add('fallback');
+        } else if (state.ghStatusKey === 'gh_fallback') {
+          el.textContent = d.gh_fallback;
+          dot.classList.add('fallback');
+        } else {
+          el.textContent = d.gh_querying;
+          dot.classList.remove('fallback');
+        }
+      }
+
+      function applyLanguage(lang, announce = false) {
+        state.lang = lang === 'ar' ? 'ar' : 'en';
+        safeSet(STORAGE_KEYS.lang, state.lang);
+        const d = t();
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        document.title = d.page_title;
+
+        // Simple data-i18n attributes
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.dataset.i18n;
+          if (typeof d[key] === 'string') el.textContent = d[key];
+        });
+
+        // Header & HUD controls
+        document.getElementById('lang-btn-text').textContent = d.lang_btn;
+        document.getElementById('audio-label').textContent = state.audioEnabled ? d.sfx_on : d.sfx_off;
+        document.getElementById('mobile-audio-btn').textContent = `${state.audioEnabled ? '🔊' : '🔇'} ${state.audioEnabled ? d.sfx_on : d.sfx_off}`;
+        document.getElementById('oc-label').textContent = d.oc_label;
+        document.getElementById('mobile-oc-btn').textContent = `⚡ ${d.oc_label}`;
+        document.getElementById('mobile-rgb-btn').textContent = d.cycle_rgb;
+
+        // Boot text
+        document.getElementById('skip-boot-btn').textContent = d.boot_skip;
+        document.getElementById('boot-footer-text').textContent = d.boot_footer;
+
+        // Hero
+        document.getElementById('hero-tag-text').dataset.text = d.hero_tag;
+        document.getElementById('hero-tag-text').textContent = d.hero_tag;
+        document.getElementById('hero-h1-1').textContent = d.hero_h1_1;
+        document.getElementById('hero-h1-2').textContent = d.hero_h1_2;
+        document.getElementById('hero-h1-3').textContent = d.hero_h1_3;
+        document.getElementById('hero-subtitle').innerHTML = d.hero_sub;
+        document.getElementById('cta-projects').textContent = d.cta_projects;
+        document.getElementById('cta-contact').textContent = d.cta_contact;
+        document.getElementById('hud-head-title').dataset.text = d.hud_title;
+        document.getElementById('hud-head-title').textContent = d.hud_title;
+        document.getElementById('spec-detail-popup').innerHTML = d.specs[state.selectedSpec];
+
+        // Eyebrows & dynamic text
+        document.getElementById('eyebrow-term').dataset.text = d.eyebrow_term;
+        document.getElementById('eyebrow-term').textContent = d.eyebrow_term;
+        document.getElementById('eyebrow-proj').dataset.text = d.eyebrow_proj;
+        document.getElementById('eyebrow-proj').textContent = d.eyebrow_proj;
+        document.getElementById('eyebrow-contact').dataset.text = d.eyebrow_contact;
+        document.getElementById('eyebrow-contact').textContent = d.eyebrow_contact;
+        document.getElementById('proj-sub').innerHTML = d.proj_sub;
+
+        // Placeholders
+        document.getElementById('terminal-input').placeholder = d.term_placeholder;
+        document.getElementById('contact-name').placeholder = d.ph_name;
+        document.getElementById('contact-msg').placeholder = d.ph_msg;
+
+        // Strip & Footer
+        const rgbId = RGB_MODES[state.rgbIndex];
+        document.getElementById('rgb-mode-name').textContent = d.rgb_modes[rgbId];
+        document.getElementById('strip-mode-label').textContent = d.rgb_modes[rgbId];
+        document.getElementById('strip-hint').textContent = d.strip_hint;
+        document.getElementById('footer-copy').innerHTML = d.footer_copy(`<span id="year-now">${new Date().getFullYear()}</span>`);
+
+        renderMarquee();
+        updateGhStatusText();
+        updateErrBadgeAndModalText();
+        renderProjects();
+        if (state.activeProject) populateDrawer(state.activeProject);
+
+        if (announce) {
+          playThock(1.15);
+          showToast(d.toast_lang);
+        }
+      }
+
+      /* ===================================================================
+         6. BOOT SEQUENCE PRELOADER
+         =================================================================== */
+      let bootDone = false;
+      function finishBoot() {
+        if (bootDone) return;
+        bootDone = true;
+        document.getElementById('boot-preloader').classList.add('hidden');
+        document.getElementById('boot-bar-fill').style.width = '100%';
+        setTimeout(() => runScrambleAll(), 180);
+      }
+      function startBoot() {
+        const linesEl = document.getElementById('boot-lines');
+        const fillEl = document.getElementById('boot-bar-fill');
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) {
+          finishBoot();
+          return;
+        }
+        const steps = t().boot_steps;
+        steps.forEach((step, idx) => {
+          const div = document.createElement('div');
+          div.className = 'boot-line';
+          div.innerHTML = `<span>&gt; ${escapeHtml(step.text)}</span><span class="boot-ok">[${escapeHtml(step.status)}]</span>`;
+          linesEl.appendChild(div);
+          setTimeout(() => {
+            if (bootDone) return;
+            div.classList.add('shown');
+            fillEl.style.width = `${((idx + 1) / steps.length) * 100}%`;
+          }, idx * 280 + 110);
+        });
+        setTimeout(finishBoot, 1480);
+      }
+      document.getElementById('skip-boot-btn').addEventListener('click', () => {
+        playThock(1.15);
+        finishBoot();
+      });
+
+      /* ===================================================================
+         7. RGB MODE SWITCHER, AUDIO & OVERCLOCK MODE
+         =================================================================== */
+      function setRgbMode(index, notify = true) {
+        state.rgbIndex = (index + RGB_MODES.length) % RGB_MODES.length;
+        const modeId = RGB_MODES[state.rgbIndex];
+        const modeName = t().rgb_modes[modeId];
+        safeSet(STORAGE_KEYS.rgb, modeId);
+        document.documentElement.setAttribute('data-rgb-mode', modeId);
+        document.getElementById('rgb-mode-name').textContent = modeName;
+        document.getElementById('strip-mode-label').textContent = modeName;
+        document.querySelectorAll('.keycap[data-mode]').forEach((k) => {
+          k.classList.toggle('mode-active', k.dataset.mode === modeId);
+        });
+        if (notify) {
+          playThock(1.08);
+          showToast(t().toast_rgb(modeName));
+        }
+      }
+
+      function toggleAudio() {
+        state.audioEnabled = !state.audioEnabled;
+        const d = t();
+        [document.getElementById('audio-toggle-btn'), document.getElementById('mobile-audio-btn')].forEach((b) => {
+          b.classList.toggle('active', state.audioEnabled);
+          b.setAttribute('aria-pressed', String(state.audioEnabled));
+        });
+        document.getElementById('audio-icon').textContent = state.audioEnabled ? '🔊' : '🔇';
+        document.getElementById('audio-label').textContent = state.audioEnabled ? d.sfx_on : d.sfx_off;
+        document.getElementById('mobile-audio-btn').textContent = `${state.audioEnabled ? '🔊' : '🔇'} ${state.audioEnabled ? d.sfx_on : d.sfx_off}`;
+        if (state.audioEnabled) playThock(1.2);
+      }
+
+      let fpsRafId = null;
+      let lastFrameTime = performance.now();
+      let fpsHistory = new Array(28).fill(60);
+      function startFpsLoop() {
+        if (fpsRafId) cancelAnimationFrame(fpsRafId);
+        const canvas = document.getElementById('fps-graph');
+        const ctx = canvas.getContext('2d');
+        const fpsNum = document.getElementById('fps-number');
+        const ftMs = document.getElementById('ft-ms');
+        let frames = 0;
+        let accum = 0;
+        lastFrameTime = performance.now();
+
+        function tick(now) {
+          if (!state.overclock) {
+            fpsRafId = null;
+            return;
+          }
+          const delta = Math.max(1, now - lastFrameTime);
+          lastFrameTime = now;
+          frames++;
+          accum += delta;
+
+          if (accum >= 180) {
+            const fps = Math.min(240, Math.round((frames * 1000) / accum));
+            const ms = (1000 / Math.max(1, fps)).toFixed(1);
+            fpsNum.textContent = String(fps);
+            ftMs.textContent = `${ms}ms`;
+            fpsHistory.push(fps);
+            if (fpsHistory.length > 28) fpsHistory.shift();
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#39ff14';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            fpsHistory.forEach((v, i) => {
+              const x = (i / (fpsHistory.length - 1)) * canvas.width;
+              const y = canvas.height - Math.min(canvas.height - 4, (v / 144) * (canvas.height - 6)) - 2;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            frames = 0;
+            accum = 0;
+          }
+          fpsRafId = requestAnimationFrame(tick);
+        }
+        fpsRafId = requestAnimationFrame(tick);
+      }
+
+      function toggleOverclock() {
+        state.overclock = !state.overclock;
+        document.documentElement.setAttribute('data-overclock', String(state.overclock));
+        document.getElementById('fps-hud').classList.toggle('visible', state.overclock);
+        [document.getElementById('oc-toggle-btn'), document.getElementById('mobile-oc-btn')].forEach((b) => {
+          b.classList.toggle('oc-active', state.overclock);
+          b.setAttribute('aria-pressed', String(state.overclock));
+        });
+        playThock(state.overclock ? 1.32 : 0.86);
+        showToast(state.overclock ? t().toast_oc_on : t().toast_oc_off);
+        if (state.overclock) {
+          startFpsLoop();
+        } else if (fpsRafId) {
+          cancelAnimationFrame(fpsRafId);
+          fpsRafId = null;
+        }
+      }
+
+      document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+        applyLanguage(state.lang === 'en' ? 'ar' : 'en', true);
+      });
+      document.getElementById('floating-rgb-btn').addEventListener('click', () => setRgbMode(state.rgbIndex + 1));
+      document.getElementById('mobile-rgb-btn').addEventListener('click', () => setRgbMode(state.rgbIndex + 1));
+      document.getElementById('audio-toggle-btn').addEventListener('click', toggleAudio);
+      document.getElementById('mobile-audio-btn').addEventListener('click', toggleAudio);
+      document.getElementById('oc-toggle-btn').addEventListener('click', toggleOverclock);
+      document.getElementById('mobile-oc-btn').addEventListener('click', toggleOverclock);
+
+      // Mobile nav drawer
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      mobileMenuBtn.addEventListener('click', () => {
+        playThock(1.0);
+        const open = mobileDrawer.classList.toggle('open');
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        mobileMenuBtn.textContent = open ? '✕' : '☰';
+      });
+      mobileDrawer.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => {
+          mobileDrawer.classList.remove('open');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          mobileMenuBtn.textContent = '☰';
+        });
+      });
+
+      // AULA F75 Interactive Strip
+      document.getElementById('aula-row').addEventListener('click', (e) => {
+        const key = e.target.closest('.keycap');
+        if (!key) return;
+        const k = key.dataset.key;
+        if (key.dataset.mode) {
+          const idx = RGB_MODES.indexOf(key.dataset.mode);
+          if (idx >= 0) setRgbMode(idx);
+          return;
+        }
+        if (k === 'FN' || k === 'TAB') {
+          setRgbMode(state.rgbIndex + 1);
+          return;
+        }
+        if (k === 'OC') {
+          toggleOverclock();
+          return;
+        }
+        playThock(k === 'SPACE' ? 0.78 : 1.05);
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeProjectDrawer();
+          closeErrModal();
+          mobileDrawer.classList.remove('open');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          mobileMenuBtn.textContent = '☰';
+          return;
+        }
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+        if ((e.key === 'Tab' && e.shiftKey && !typing) || (e.key === 'Tab' && !typing && e.altKey)) {
+          e.preventDefault();
+          setRgbMode(state.rgbIndex + 1);
+          const tabKey = document.querySelector('.keycap[data-key="TAB"]');
+          if (tabKey) {
+            tabKey.classList.add('pressed');
+            setTimeout(() => tabKey.classList.remove('pressed'), 160);
+          }
+        }
+      });
+
+      /* ===================================================================
+         8. HERO SYSTEM STATUS WIDGET
+         =================================================================== */
+      document.querySelectorAll('.spec-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          playThock(1.1);
+          state.selectedSpec = item.dataset.spec;
+          document.querySelectorAll('.spec-item').forEach((el) => el.classList.remove('selected'));
+          item.classList.add('selected');
+          document.getElementById('spec-detail-popup').innerHTML = t().specs[state.selectedSpec] || '';
+        });
+      });
+
+      /* ===================================================================
+         9. SCRAMBLE-TEXT (LTR ONLY FOR CLEAN ARABIC GLYPHS) & REVEALS
+         =================================================================== */
+      const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_-◆#';
+      function scrambleElement(el) {
+        const target = el.dataset.text || el.textContent;
+        if (state.lang === 'ar' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          el.textContent = target;
+          return;
+        }
+        let iter = 0;
+        const interval = setInterval(() => {
+          if (state.lang === 'ar') {
+            el.textContent = el.dataset.text || target;
+            clearInterval(interval);
+            return;
+          }
+          el.textContent = target
+            .split('')
+            .map((ch, idx) => {
+              if (ch === ' ') return ' ';
+              if (idx < iter) return target[idx];
+              return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+            })
+            .join('');
+          iter += 1.5;
+          if (iter >= target.length) {
+            el.textContent = target;
+            clearInterval(interval);
+          }
+        }, 28);
+      }
+      function runScrambleAll() {
+        document.querySelectorAll('.scramble-label').forEach((el) => scrambleElement(el));
+      }
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            entry.target.querySelectorAll('.scramble-label').forEach((lbl) => {
+              if (!lbl.dataset.scrambled) {
+                lbl.dataset.scrambled = '1';
+                scrambleElement(lbl);
+              }
+            });
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+      /* ===================================================================
+         10. CUSTOM MAGNETIC CURSOR & PARTICLE TRAIL (NON-TOUCH ONLY)
+         =================================================================== */
+      const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (isFinePointer && !prefersReducedMotion) {
+        document.body.classList.add('custom-cursor-active');
+        const reticle = document.getElementById('cursor-reticle');
+        const tooltip = document.getElementById('cursor-tooltip');
+        const trailCanvas = document.getElementById('cursor-trail-canvas');
+        const tCtx = trailCanvas.getContext('2d');
+        let particles = [];
+        let cx = window.innerWidth / 2;
+        let cy = window.innerHeight / 2;
+        let rx = cx;
+        let ry = cy;
+
+        function resizeTrail() {
+          trailCanvas.width = window.innerWidth;
+          trailCanvas.height = window.innerHeight;
+        }
+        resizeTrail();
+        window.addEventListener('resize', resizeTrail);
+
+        document.addEventListener('mousemove', (e) => {
+          cx = e.clientX;
+          cy = e.clientY;
+          const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: (Math.random() - 0.5) * 0.8,
+            life: 1,
+            color: accent
+          });
+          if (particles.length > 26) particles.shift();
+
+          const target = e.target.closest('a, button, input, textarea, [data-cursor]');
+          if (target) {
+            reticle.classList.add('is-hovering');
+            tooltip.textContent = target.dataset.cursor || '[CLICK]';
+            tooltip.classList.add('visible');
+          } else {
+            reticle.classList.remove('is-hovering');
+            tooltip.classList.remove('visible');
+          }
+        });
+
+        function renderCursor() {
+          rx += (cx - rx) * 0.22;
+          ry += (cy - ry) * 0.22;
+          reticle.style.left = `${rx}px`;
+          reticle.style.top = `${ry}px`;
+          tooltip.style.left = `${rx}px`;
+          tooltip.style.top = `${ry}px`;
+
+          tCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= state.overclock ? 0.045 : 0.065;
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            tCtx.globalAlpha = p.life * 0.55;
+            tCtx.fillStyle = p.color;
+            tCtx.beginPath();
+            tCtx.arc(p.x, p.y, p.life * (state.overclock ? 3.2 : 2.2), 0, Math.PI * 2);
+            tCtx.fill();
+          }
+          tCtx.globalAlpha = 1;
+          requestAnimationFrame(renderCursor);
+        }
+        requestAnimationFrame(renderCursor);
+      }
+
+      /* ===================================================================
+         11. INTERACTIVE TERMINAL / "ABOUT ME" SANDBOX (WITH HISTORY)
+         =================================================================== */
+      const termOutput = document.getElementById('terminal-output');
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function appendTermEntry(cmd, html) {
+        const entry = document.createElement('div');
+        entry.className = 'term-entry';
+        entry.innerHTML = `<div class="term-prompt-line">moaaz@rig:~$ <span>${escapeHtml(cmd)}</span></div><div class="term-response">${html}</div>`;
+        termOutput.appendChild(entry);
+        termOutput.scrollTop = termOutput.scrollHeight;
+      }
+      function runTermCommand(raw) {
+        const cmd = raw.trim().toLowerCase();
+        if (!cmd) return;
+        state.cmdHistory.push(raw.trim());
+        if (state.cmdHistory.length > 30) state.cmdHistory.shift();
+        state.cmdHistoryIdx = state.cmdHistory.length;
+
+        playThock(1.0);
+        const d = t();
+        if (cmd === 'clear') {
+          termOutput.innerHTML = '';
+          return;
+        }
+        if (cmd === 'rgb') {
+          setRgbMode(state.rgbIndex + 1);
+          const name = d.rgb_modes[RGB_MODES[state.rgbIndex]];
+          appendTermEntry(cmd, `<span class="ok">${escapeHtml(d.toast_rgb(name))}</span>`);
+          return;
+        }
+        if (cmd === 'oc') {
+          toggleOverclock();
+          appendTermEntry(cmd, `<span class="ok">${escapeHtml(state.overclock ? d.toast_oc_on : d.toast_oc_off)}</span>`);
+          return;
+        }
+        if (cmd === 'lang') {
+          const next = state.lang === 'en' ? 'ar' : 'en';
+          applyLanguage(next, true);
+          appendTermEntry(cmd, `<span class="ok">${escapeHtml(t().toast_lang)}</span>`);
+          return;
+        }
+        if (cmd === 'err133') {
+          openErrModal();
+          appendTermEntry(cmd, `<span class="warn">${escapeHtml(t().err_title)}</span>`);
+          return;
+        }
+        if (cmd === 'github') {
+          const status = state.githubLive
+            ? `<span class="ok">${state.lang === 'ar' ? 'متصل مباشرة' : 'LIVE API CONNECTED'}</span>`
+            : `<span class="warn">${state.lang === 'ar' ? 'وضع البطاقات المحلية' : 'FALLBACK SHOWCASE ACTIVE'}</span>`;
+          appendTermEntry(cmd, `GitHub Lab: <span class="hi ltr-keep">https://github.com/moaazbassiet-lab</span>\nStatus: ${status}`);
+          return;
+        }
+        if (d.term[cmd]) {
+          appendTermEntry(cmd, d.term[cmd]);
+        } else {
+          appendTermEntry(cmd, d.term.not_found(escapeHtml(cmd)));
+        }
+      }
+
+      const termInput = document.getElementById('terminal-input');
+      document.getElementById('terminal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runTermCommand(termInput.value);
+        termInput.value = '';
+      });
+      termInput.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' && state.cmdHistory.length > 0) {
+          e.preventDefault();
+          state.cmdHistoryIdx = Math.max(0, state.cmdHistoryIdx - 1);
+          termInput.value = state.cmdHistory[state.cmdHistoryIdx] || '';
+          return;
+        }
+        if (e.key === 'ArrowDown' && state.cmdHistory.length > 0) {
+          e.preventDefault();
+          state.cmdHistoryIdx = Math.min(state.cmdHistory.length, state.cmdHistoryIdx + 1);
+          termInput.value = state.cmdHistory[state.cmdHistoryIdx] || '';
+          return;
+        }
+        if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') {
+          playThock(e.key === 'Enter' ? 0.82 : 1.0);
+        }
+      });
+      document.querySelectorAll('.cmd-chip[data-cmd]').forEach((chip) => {
+        chip.addEventListener('click', () => runTermCommand(chip.dataset.cmd));
+      });
+      document.getElementById('term-clear-btn').addEventListener('click', () => runTermCommand('clear'));
+
+      /* ===================================================================
+         12. LIVE GITHUB API FETCHER (TIMEOUT + 10M CACHE) & 3D TILT CARDS
+         =================================================================== */
+      function categorizeRepo(repo) {
+        const blob = `${repo.name || ''} ${repo.description || ''} ${repo.language || ''}`.toLowerCase();
+        if (blob.includes('fix') || blob.includes('error') || blob.includes('debug') || blob.includes('trouble')) {
+          return 'troubleshooting';
+        }
+        if (blob.includes('lua') || blob.includes('mod') || blob.includes('game') || blob.includes('gpu') || blob.includes('tweak')) {
+          return 'modding';
+        }
+        return 'github';
+      }
+
+      async function fetchWithTimeout(url, ms = 6000) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          return res;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function applyGitHubPayload(user, repos, isCached = false) {
+        const totalStars = repos.reduce((sum, r) => sum + (Number(r.stargazers_count) || 0), 0);
+        const langCounts = {};
+        repos.forEach((r) => {
+          if (r.language) langCounts[r.language] = (langCounts[r.language] || 0) + 1;
+        });
+        const topLang = Object.entries(langCounts).sort((a, b) => b[1] - a[1])[0];
+
+        document.getElementById('gh-stat-repos').textContent = String(user.public_repos ?? repos.length);
+        document.getElementById('gh-stat-stars').textContent = String(totalStars);
+        document.getElementById('gh-stat-followers').textContent = String(user.followers ?? 0);
+        document.getElementById('gh-stat-lang').textContent = topLang ? topLang[0] : 'Multi-Stack';
+
+        const liveMapped = repos.map((r) => ({
+          id: `gh-${r.id}`,
+          name: r.name,
+          category: categorizeRepo(r),
+          language: r.language || 'Code',
+          stars: Number(r.stargazers_count) || 0,
+          description_en: r.description || 'Public repository from moaazbassiet-lab on GitHub.',
+          description_ar: r.description || 'مستودع عام من حساب moaazbassiet-lab على GitHub.',
+          before_en: 'Experimental idea or system quirk logged during hands-on PC / software tinkering.',
+          before_ar: 'فكرة تجريبية أو خلل نظام تم رصده أثناء العمل الميداني على العتاد والبرمجيات.',
+          after_en: `Published live on GitHub (${r.language || 'multi-language'}) for open iteration and reuse.`,
+          after_ar: `تم نشره مباشرة على GitHub (${r.language || 'متعدد اللغات'}) للتطوير المفتوح وإعادة الاستخدام.`,
+          url: r.html_url || 'https://github.com/moaazbassiet-lab',
+          isFallback: false
+        }));
+
+        state.projects = liveMapped.length > 0 ? [...liveMapped, ...FALLBACK_PROJECTS.slice(0, 2)] : [...FALLBACK_PROJECTS];
+        state.githubLive = liveMapped.length > 0;
+        state.ghStatusCount = liveMapped.length;
+        state.ghStatusKey = liveMapped.length > 0 ? (isCached ? 'gh_cached' : 'gh_live') : 'gh_empty';
+        updateGhStatusText();
+        renderProjects();
+      }
+
+      async function fetchGitHubData(forceFresh = false) {
+        state.ghStatusKey = 'gh_querying';
+        updateGhStatusText();
+
+        if (!forceFresh) {
+          try {
+            const raw = safeGet(STORAGE_KEYS.ghCache);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && Date.now() - parsed.ts < 10 * 60 * 1000 && Array.isArray(parsed.repos)) {
+                applyGitHubPayload(parsed.user || {}, parsed.repos, true);
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+
+        try {
+          const [userRes, reposRes] = await Promise.all([
+            fetchWithTimeout('https://api.github.com/users/moaazbassiet-lab', 6000),
+            fetchWithTimeout('https://api.github.com/users/moaazbassiet-lab/repos?sort=updated&per_page=12', 6000)
+          ]);
+          if (!userRes.ok || !reposRes.ok) throw new Error('GitHub API unavailable');
+          const user = await userRes.json();
+          const repos = await reposRes.json();
+          if (!Array.isArray(repos)) throw new Error('Unexpected repos payload');
+
+          safeSet(STORAGE_KEYS.ghCache, JSON.stringify({ ts: Date.now(), user, repos }));
+          applyGitHubPayload(user, repos, false);
+        } catch (_) {
+          state.githubLive = false;
+          state.projects = [...FALLBACK_PROJECTS];
+          document.getElementById('gh-stat-repos').textContent = '—';
+          document.getElementById('gh-stat-stars').textContent = '—';
+          document.getElementById('gh-stat-followers').textContent = '—';
+          document.getElementById('gh-stat-lang').textContent = 'Lua / Sys';
+          state.ghStatusKey = 'gh_fallback';
+          updateGhStatusText();
+          renderProjects();
+        }
+      }
+
+      function attachTilt(card) {
+        if (!isFinePointer || prefersReducedMotion) return;
+        const glare = card.querySelector('.card-glare');
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y / rect.height) - 0.5) * -10;
+          const ry = ((x / rect.width) - 0.5) * 10;
+          card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(4px)`;
+          if (glare) {
+            glare.style.background = `radial-gradient(circle at ${(x / rect.width) * 100}% ${(y / rect.height) * 100}%, rgba(255,255,255,0.16), transparent 60%)`;
+          }
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      }
+
+      function catLabel(cat) {
+        const d = t();
+        if (cat === 'github') return d.filter_github;
+        if (cat === 'modding') return d.filter_modding;
+        if (cat === 'troubleshooting') return d.filter_trouble;
+        return cat;
+      }
+
+      function renderProjects() {
+        const grid = document.getElementById('projects-grid');
+        grid.innerHTML = '';
+        const d = t();
+        const isAr = state.lang === 'ar';
+        const list = state.filter === 'all'
+          ? state.projects
+          : state.projects.filter((p) => p.category === state.filter);
+
+        if (list.length === 0) {
+          grid.innerHTML = `<div style="grid-column:1/-1;padding:36px;text-align:center;color:var(--text-secondary);border:1px dashed var(--border-subtle);border-radius:var(--radius-md);">${escapeHtml(d.no_entries(catLabel(state.filter)))}</div>`;
+          return;
+        }
+
+        list.forEach((p) => {
+          const desc = isAr ? (p.description_ar || p.description_en) : p.description_en;
+          const card = document.createElement('article');
+          card.className = 'project-card';
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('data-cursor', '[INSPECT]');
+          card.innerHTML = `
+            <div class="card-glare"></div>
+            <div>
+              <div class="card-top">
+                <span class="card-cat">${escapeHtml(catLabel(p.category))}</span>
+                <span class="card-stars">${p.isFallback ? escapeHtml(d.lab_note) : `★ ${p.stars}`}</span>
+              </div>
+              <h3 class="card-title ltr-keep">${escapeHtml(p.name)}</h3>
+              <p class="card-desc">${escapeHtml(desc)}</p>
+            </div>
+            <div class="card-foot">
+              <span class="card-lang"><span class="lang-dot"></span>${escapeHtml(p.language)}</span>
+              <span class="card-inspect">${escapeHtml(d.inspect_link)}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => openProjectDrawer(p));
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openProjectDrawer(p);
+            }
+          });
+          attachTilt(card);
+          grid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playThock(1.05);
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          renderProjects();
+        });
+      });
+      document.getElementById('gh-refresh-btn').addEventListener('click', () => {
+        playThock(1.1);
+        fetchGitHubData(true);
+      });
+
+      /* ===================================================================
+         13. SLIDE-OVER PROJECT DETAIL MODAL
+         =================================================================== */
+      const projectDrawer = document.getElementById('project-drawer');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      function populateDrawer(p) {
+        const isAr = state.lang === 'ar';
+        const d = t();
+        document.getElementById('drawer-cat').textContent = catLabel(p.category);
+        document.getElementById('drawer-title').textContent = p.name;
+        document.getElementById('drawer-desc').textContent = isAr ? (p.description_ar || p.description_en) : p.description_en;
+        document.getElementById('drawer-before').textContent = isAr ? (p.before_ar || p.before_en) : p.before_en;
+        document.getElementById('drawer-after').textContent = isAr ? (p.after_ar || p.after_en) : p.after_en;
+        document.getElementById('drawer-meta').innerHTML = `
+          <span class="meta-pill ltr-keep">STACK: ${escapeHtml(p.language)}</span>
+          <span class="meta-pill">${p.isFallback ? escapeHtml(d.lab_note) : `STARS: ${p.stars}`}</span>
+        `;
+        document.getElementById('drawer-gh-link').href = p.url;
+      }
+      function openProjectDrawer(p) {
+        playThock(1.12);
+        state.activeProject = p;
+        populateDrawer(p);
+        projectDrawer.classList.add('open');
+        drawerBackdrop.classList.add('open');
+        projectDrawer.setAttribute('aria-hidden', 'false');
+      }
+      function closeProjectDrawer() {
+        state.activeProject = null;
+        projectDrawer.classList.remove('open');
+        drawerBackdrop.classList.remove('open');
+        projectDrawer.setAttribute('aria-hidden', 'true');
+      }
+      drawerBackdrop.addEventListener('click', closeProjectDrawer);
+      document.getElementById('drawer-close-btn').addEventListener('click', closeProjectDrawer);
+      document.getElementById('drawer-close-btn-2').addEventListener('click', closeProjectDrawer);
+
+      /* ===================================================================
+         14. HIDDEN "ERROR CODE 133" MINI-GAME (PERSISTED BADGE)
+         =================================================================== */
+      const errModal = document.getElementById('err133-modal');
+      function openErrModal() {
+        playThock(0.9);
+        updateErrBadgeAndModalText();
+        errModal.classList.add('open');
+        errModal.setAttribute('aria-hidden', 'false');
+      }
+      function closeErrModal() {
+        errModal.classList.remove('open');
+        errModal.setAttribute('aria-hidden', 'true');
+      }
+      function resetErrGame() {
+        state.errStep = 0;
+        state.errSolved = false;
+        safeSet(STORAGE_KEYS.errSolved, '0');
+        document.querySelectorAll('.diag-btn').forEach((b) => {
+          b.classList.remove('done', 'wrong');
+          b.disabled = false;
+        });
+        updateErrBadgeAndModalText();
+      }
+      document.getElementById('err133-btn').addEventListener('click', openErrModal);
+      document.getElementById('err133-footer-btn').addEventListener('click', openErrModal);
+      document.getElementById('err-close-btn').addEventListener('click', closeErrModal);
+      errModal.addEventListener('click', (e) => {
+        if (e.target === errModal) closeErrModal();
+      });
+      document.getElementById('err-reset-btn').addEventListener('click', () => {
+        playThock(0.95);
+        resetErrGame();
+      });
+
+      if (state.errSolved) {
+        document.querySelectorAll('.diag-btn').forEach((b) => {
+          b.classList.add('done');
+          b.disabled = true;
+        });
+      }
+
+      document.getElementById('diag-switches').addEventListener('click', (e) => {
+        const btn = e.target.closest('.diag-btn');
+        if (!btn || btn.disabled || state.errSolved) return;
+        const step = Number(btn.dataset.step);
+        const d = t();
+        if (step === state.errStep + 1) {
+          state.errStep = step;
+          btn.classList.add('done');
+          btn.disabled = true;
+          playThock(1.1 + step * 0.06);
+          if (step === 5) {
+            state.errSolved = true;
+            safeSet(STORAGE_KEYS.errSolved, '1');
+            showToast(d.toast_solved);
+          }
+          updateErrBadgeAndModalText();
+        } else {
+          state.errAttempts++;
+          btn.classList.add('wrong');
+          playThock(0.65);
+          document.getElementById('err-attempts').textContent = d.err_retries_label(state.errAttempts);
+          document.getElementById('err-log').textContent = d.err_wrong;
+          setTimeout(() => btn.classList.remove('wrong'), 340);
+        }
+      });
+
+      /* ===================================================================
+         15. CONTACT: COPY EMAIL & FORM
+         =================================================================== */
+      document.getElementById('copy-email-btn').addEventListener('click', () => {
+        const email = 'moazbassieet539@gmail.com';
+        playThock(1.18);
+        const fallbackCopy = () => {
+          const ta = document.createElement('textarea');
+          ta.value = email;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        showToast(t().toast_copied);
+      });
+
+      document.getElementById('contact-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        playThock(1.1);
+        const d = t();
+        const name = document.getElementById('contact-name').value.trim();
+        const email = document.getElementById('contact-email').value.trim();
+        const msg = document.getElementById('contact-msg').value.trim();
+        const fb = document.getElementById('form-feedback');
+        const subject = encodeURIComponent(`Workbench Ping from ${name}`);
+        const body = encodeURIComponent(`${msg}\n\n— ${name} (${email})`);
+        fb.innerHTML = `${escapeHtml(d.form_ready(name, email))} <a href="mailto:moazbassieet539@gmail.com?subject=${subject}&body=${body}" style="color:var(--accent);margin-inline-start:6px;">${escapeHtml(d.form_mail_link)}</a>`;
+        showToast(d.toast_sent);
+      });
+
+      /* ===================================================================
+         INIT
+         =================================================================== */
+      setRgbMode(state.rgbIndex, false);
+      applyLanguage(state.lang, false);
+      appendTermEntry('help', t().term.help);
+      startBoot();
+      fetchGitHubData(false);
+    })();
+  </script>
+</body>
+</html>
